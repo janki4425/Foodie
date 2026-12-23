@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -8,11 +9,8 @@ const orderRoutes = require("./routes/order.routes");
 
 const app = express();
 
-const frontend_origin = process.env.frontendOrigin ;
-
-
 const allowedOrigins = [
-    "https://foodie-lilac-one.vercel.app",
+    "https://foodie-janki7.vercel.app",
     "http://localhost:5173"
 ];
 
@@ -21,7 +19,8 @@ const corsOptions = {
         if (!origin || allowedOrigins.includes(origin)) {
             callback(null, true);
         } else {
-            callback(new Error("Not allowed by CORS: " + origin));
+            console.log("Blocked CORS origin:", origin);
+            callback(new Error("Not allowed by CORS"));
         }
     },
     credentials: true,
@@ -30,6 +29,7 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
