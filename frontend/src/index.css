@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* GLOBAL RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    width: 100%;
+}
+
+body {
+    width: 100%;
+    min-width: 320px;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+/* ROOT ELEMENT */
+#root {
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* BUTTONS AND INPUTS */
+button,
+input,
+textarea {
+    font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #f15a24;
+    outline-offset: 3px;
+}
