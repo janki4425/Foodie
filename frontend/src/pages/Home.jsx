@@ -1,20 +1,158 @@
+
 import { useNavigate } from "react-router-dom";
+import "./Home.css";
 
 function Home() {
-    const baseurl = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
 
     return (
-        <div>
-            <h1>Welcome to Foodie</h1>
+        <div className="home-page">
 
-            <button onClick={() => navigate("/login")}>
-                Login
-            </button>
+            {/* NAVBAR */}
+            <nav className="home-navbar">
+                <div className="home-logo">
+                    <span>🍔</span> Foodie
+                </div>
 
-            <button onClick={() => navigate("/register")}>
-                Register
-            </button>
+                <div className="home-nav-buttons">
+                    <button
+                        className="home-login"
+                        onClick={() => navigate("/login")}
+                    >
+                        Login
+                    </button>
+
+                    <button
+                        className="home-register"
+                        onClick={() => navigate("/register")}
+                    >
+                        Sign Up
+                    </button>
+                </div>
+            </nav>
+
+            {/* HERO SECTION */}
+            <section className="home-hero">
+
+                <div className="home-hero-content">
+
+                    <span className="home-tagline">
+                        ✨ GOOD FOOD, GOOD MOOD
+                    </span>
+
+                    <h1>
+                        Delicious food,
+                        <br />
+                        <span>delivered with love.</span>
+                    </h1>
+
+                    <p>
+                        Discover amazing food from your favourite
+                        food partners. Explore delicious meals,
+                        order your favourites and enjoy every bite!
+                    </p>
+
+                    <div className="home-hero-buttons">
+                        <button
+                            className="home-primary-btn"
+                            onClick={() => navigate("/register")}
+                        >
+                            Get Started →
+                        </button>
+
+                        <button
+                            className="home-secondary-btn"
+                            onClick={() => navigate("/login")}
+                        >
+                            Explore Food
+                        </button>
+                    </div>
+
+                    <div className="home-highlights">
+                        <div>
+                            <strong>Fresh</strong>
+                            <span>Quality Food</span>
+                        </div>
+
+                        <div>
+                            <strong>Easy</strong>
+                            <span>Online Ordering</span>
+                        </div>
+
+                        <div>
+                            <strong>Happy</strong>
+                            <span>Food Moments</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div className="home-hero-image">
+                    <img
+                        src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1000"
+                        alt="Fresh and delicious food"
+                    />
+
+                    <div className="home-floating-card">
+                        <span>🍽️</span>
+                        <div>
+                            <strong>Fresh & Delicious</strong>
+                            <small>Made for food lovers</small>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            {/* FEATURES SECTION */}
+            <section className="home-features">
+
+                <span className="home-section-label">
+                    WHY CHOOSE FOODIE?
+                </span>
+
+                <h2>Everything you need for a great meal.</h2>
+
+                <div className="home-feature-grid">
+
+                    <div className="home-feature-card">
+                        <span>🍕</span>
+                        <h3>Explore Delicious Food</h3>
+                        <p>
+                            Discover a variety of delicious meals
+                            listed by our food partners.
+                        </p>
+                    </div>
+
+                    <div className="home-feature-card">
+                        <span>🛒</span>
+                        <h3>Easy Ordering</h3>
+                        <p>
+                            Add your favourite dishes to the cart
+                            and place your order easily.
+                        </p>
+                    </div>
+
+                    <div className="home-feature-card">
+                        <span>💳</span>
+                        <h3>Simple Payments</h3>
+                        <p>
+                            Enjoy convenient payment options
+                            while placing your food orders.
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            {/* FOOTER */}
+            <footer className="home-footer">
+                <h2>🍔 Foodie</h2>
+                <p>Good food. Great mood. Always.</p>
+                <span>© 2026 Foodie. All rights reserved.</span>
+            </footer>
+
         </div>
     );
 }
