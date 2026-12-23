@@ -10,7 +10,6 @@ const app = express();
 
 const frontend_origin = process.env.frontendOrigin ;
 
-const cors = require("cors");
 
 const allowedOrigins = [
     "https://foodie-lilac-one.vercel.app",
