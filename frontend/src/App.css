@@ -789,6 +789,62 @@
     text-decoration: underline;
 }
 
+/* =================================
+   GOOGLE SIGN-IN BUTTON
+================================= */
+
+.google-divider {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    margin: 25px 0;
+    color: #999;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.google-divider::before,
+.google-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e8dfd6;
+}
+
+.google-login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+/* Google button container */
+.google-login > div {
+    max-width: 100%;
+}
+
+/* Google login hover effect */
+.google-login iframe {
+    border-radius: 8px;
+}
+
+/* Error message */
+.auth-form-container [role="alert"] {
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Responsive Google button */
+@media (max-width: 480px) {
+    .google-login {
+        width: 100%;
+        overflow: hidden;
+    }
+}
+
 /* RESPONSIVE LOGIN PAGE */
 
 @media (max-width: 850px) {

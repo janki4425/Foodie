@@ -17,9 +17,16 @@ const userSchema = new mongoose.Schema(
             trim: true
         },
 
+        // Password is optional for Google users
         password: {
             type: String,
-            required: true
+            required: false
+        },
+
+        // Google account ID
+        googleId: {
+            type: String,
+            default: null
         }
     },
     {

@@ -14,6 +14,11 @@ const cookieOptions = {
 };
 
 const MODELS = { user: User, foodPartner: FoodPartner };
+const { OAuth2Client } = require("google-auth-library");
+
+const googleClient = new OAuth2Client(
+    process.env.GOOGLE_CLIENT_ID
+);
 
 function register(Model, key, label) {
     return async (req, res) => {
@@ -118,13 +123,104 @@ async function getCurrentUser(req, res) {
         res.status(401).json({ message: "Invalid or expired token" });
     }
 }
+async function googleLogin(req, res) {
+    try {
+        const { credential } = req.body;
+
+        if (!credential) {
+            return res.status(400).json({
+                message: "Google credential is required"
+            });
+        }
+
+        // Verify Google ID token
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID
+        });
+
+        const payload = ticket.getPayload();
+
+        const googleId = payload.sub;
+        const email = payload.email;
+        const name = payload.name;
+
+        if (!payload.email_verified) {
+            return res.status(401).json({
+                message: "Google email is not verified"
+            });
+        }
+
+        // First check whether this Google account already exists
+        let account = await User.findOne({ googleId });
+
+        // If not, check whether an account with this email exists
+        if (!account) {
+            account = await User.findOne({ email });
+
+            if (account) {
+                // Link Google to the existing account
+                if (account.googleId && account.googleId !== googleId) {
+                    return res.status(409).json({
+                        message: "This email is linked to another Google account"
+                    });
+                }
+
+                account.googleId = googleId;
+                await account.save();
+            } else {
+                // Create a new customer account
+                account = await User.create({
+                    name,
+                    email,
+                    googleId
+                });
+            }
+        }
+
+        // Generate Foodie's existing JWT token
+        const token = jwt.sign(
+            {
+                id: account._id,
+                role: "user"
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "7d" }
+        );
+
+        // Set login cookie
+        res.cookie("token", token, {
+            ...cookieOptions,
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        });
+
+        return res.status(200).json({
+            message: "Google login successful",
+            user: {
+                _id: account._id,
+                name: account.name,
+                email: account.email
+            }
+        });
+
+    } catch (error) {
+        console.error("Google login error:", error);
+
+        return res.status(500).json({
+            message: "Google authentication failed"
+        });
+    }
+}
 
 module.exports = {
     registerUser: register(User, "user", "User"),
     loginUser: login(User, "user", "User"),
     logoutUser: logout("User"),
+
     registerFoodPartner: register(FoodPartner, "foodPartner", "Food partner"),
     loginFoodPartner: login(FoodPartner, "foodPartner", "Food partner"),
     logoutFoodPartner: logout("Food partner"),
-    getCurrentUser
+
+    getCurrentUser,
+    googleLogin
 };

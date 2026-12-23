@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const router = express.Router();
@@ -9,13 +10,17 @@ const {
     registerFoodPartner,
     loginFoodPartner,
     logoutFoodPartner,
-    getCurrentUser
+    getCurrentUser,
+    googleLogin
 } = require("../controllers/auth.controller");
 
 // Customer routes
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.post("/logout", logoutUser);
+
+// Google Sign Up / Sign In
+router.post("/google", googleLogin);
 
 // Food partner routes
 router.post("/food-partner/register", registerFoodPartner);

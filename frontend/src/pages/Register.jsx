@@ -1,9 +1,10 @@
 
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { GoogleLogin } from "@react-oauth/google";
 
 function Register() {
-    const baseurl = import.meta.env.VITE_API_URL;
+    const baseurl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
     const navigate = useNavigate();
 
     const [role, setRole] = useState("customer");
@@ -18,10 +19,15 @@ function Register() {
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
 
+    // NORMAL REGISTRATION
     const handleRegister = async (e) => {
         e.preventDefault();
-
         setMessage("");
+
+        if (!baseurl) {
+            setMessage("API URL is not configured.");
+            return;
+        }
 
         if (registerData.password !== registerData.confirmPassword) {
             setMessage("Passwords do not match!");
@@ -52,7 +58,7 @@ function Register() {
                 })
             });
 
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
                 setMessage(data.message || "Registration failed");
@@ -60,8 +66,52 @@ function Register() {
             }
 
             alert("Registration successful! Please login.");
-
             navigate("/login");
+
+        } catch (error) {
+            console.error(error);
+            setMessage("Unable to connect to server");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // GOOGLE REGISTRATION / LOGIN
+    const handleGoogleSuccess = async (credentialResponse) => {
+        setMessage("");
+
+        if (!baseurl) {
+            setMessage("API URL is not configured.");
+            return;
+        }
+
+        if (!credentialResponse.credential) {
+            setMessage("Unable to get Google credentials.");
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            const response = await fetch(`${baseurl}/api/auth/google`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    credential: credentialResponse.credential
+                })
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                setMessage(data.message || "Google registration failed");
+                return;
+            }
+
+            navigate("/customer");
 
         } catch (error) {
             console.error(error);
@@ -93,6 +143,7 @@ function Register() {
             <div className="auth-form-container">
 
                 <button
+                    type="button"
                     className="back-btn"
                     onClick={() => navigate("/")}
                 >
@@ -111,7 +162,10 @@ function Register() {
                     <button
                         type="button"
                         className={role === "customer" ? "active-role" : ""}
-                        onClick={() => setRole("customer")}
+                        onClick={() => {
+                            setRole("customer");
+                            setMessage("");
+                        }}
                     >
                         Customer
                     </button>
@@ -119,7 +173,10 @@ function Register() {
                     <button
                         type="button"
                         className={role === "foodPartner" ? "active-role" : ""}
-                        onClick={() => setRole("foodPartner")}
+                        onClick={() => {
+                            setRole("foodPartner");
+                            setMessage("");
+                        }}
                     >
                         Food Partner
                     </button>
@@ -197,13 +254,43 @@ function Register() {
                         {loading ? "Creating Account..." : "Create Account →"}
                     </button>
 
-                    {message && (
-                        <p style={{ color: "red", marginTop: "10px" }}>
-                            {message}
-                        </p>
-                    )}
-
                 </form>
+
+                {/* GOOGLE SIGN UP - CUSTOMER ONLY */}
+                {role === "customer" && (
+                    <>
+                        <div className="google-divider">
+                            <span>OR</span>
+                        </div>
+
+                        <div className="google-login">
+                            <GoogleLogin
+                                onSuccess={handleGoogleSuccess}
+                                onError={() =>
+                                    setMessage("Google registration was unsuccessful.")
+                                }
+                                theme="outline"
+                                size="large"
+                                shape="rectangular"
+                                text="signup_with"
+                                width="300"
+                            />
+                        </div>
+                    </>
+                )}
+
+                {message && (
+                    <p
+                        role="alert"
+                        style={{
+                            color: "red",
+                            marginTop: "10px",
+                            textAlign: "center"
+                        }}
+                    >
+                        {message}
+                    </p>
+                )}
 
                 <p className="switch-text">
                     Already have an account?{" "}
