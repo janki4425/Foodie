@@ -10,11 +10,27 @@ const app = express();
 
 const frontend_origin = process.env.frontendOrigin ;
 
-app.use(cors({
-    origin: frontend_origin,
-    credentials: true
-}));
+const cors = require("cors");
 
+const allowedOrigins = [
+    "https://foodie-lilac-one.vercel.app",
+    "http://localhost:5173"
+];
+
+const corsOptions = {
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error("Not allowed by CORS: " + origin));
+        }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
