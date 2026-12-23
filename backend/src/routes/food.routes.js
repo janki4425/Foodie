@@ -1,0 +1,82 @@
+const express = require("express");
+const foodController = require("../controllers/food.controller");
+const authMiddleware = require("../middlewares/auth.middleware");
+const multer = require("multer");
+
+const router = express.Router();
+
+// Multer configuration
+const upload = multer({
+    storage: multer.memoryStorage(),
+
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    },
+
+    fileFilter: (req, file, cb) => {
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/jpg",
+            "image/webp"
+        ];
+
+        if (allowedTypes.includes(file.mimetype)) {
+            cb(null, true);
+        } else {
+            cb(new Error("Only JPG, JPEG, PNG and WEBP images are allowed!"));
+        }
+    }
+});
+
+// CUSTOMER: GET ALL FOOD ITEMS
+router.get("/", foodController.getAllFoods);
+
+// FOOD PARTNER: GET THEIR OWN FOOD ITEMS
+router.get(
+    "/my-foods",
+    authMiddleware.authFoodPartnerMiddleware,
+    foodController.getMyFoods
+);
+
+// FOOD PARTNER: ADD FOOD ITEM
+router.post(
+    "/",
+    authMiddleware.authFoodPartnerMiddleware,
+    upload.single("image"),
+    foodController.createFood
+);
+
+// FOOD PARTNER: EDIT FOOD ITEM
+router.put(
+    "/:id",
+    authMiddleware.authFoodPartnerMiddleware,
+    upload.single("image"),
+    foodController.updateFood
+);
+
+// FOOD PARTNER: DELETE FOOD ITEM
+router.delete(
+    "/:id",
+    authMiddleware.authFoodPartnerMiddleware,
+    foodController.deleteFood
+);
+
+// Multer error handling
+router.use((err, req, res, next) => {
+    if (err instanceof multer.MulterError) {
+        return res.status(400).json({
+            message: err.message
+        });
+    }
+
+    if (err) {
+        return res.status(400).json({
+            message: err.message
+        });
+    }
+
+    next();
+});
+
+module.exports = router;
