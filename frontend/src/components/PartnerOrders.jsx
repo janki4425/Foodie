@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./PartnerOrders.css";
 
-const API = "http://localhost:3000/api/orders";
+const API = `${import.meta.env.VITE_API_URL}/api/orders`;
 const STEPS = ["Pending", "Accepted", "Preparing", "Ready", "Out for Delivery", "Delivered"];
 const NEXT = {
     Accepted: "Preparing",

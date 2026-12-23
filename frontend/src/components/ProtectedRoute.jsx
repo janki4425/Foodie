@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 
 function ProtectedRoute({ children, role }) {
+    const baseurl = import.meta.env.VITE_API_URL;
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch("http://localhost:3000/api/auth/me", {
+        fetch(`${baseurl}/api/auth/me`, {
             credentials: "include"
         })
             .then(response => {
