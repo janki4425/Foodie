@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const foodPartnerSchema = new mongoose.Schema(
@@ -17,9 +16,26 @@ const foodPartnerSchema = new mongoose.Schema(
             trim: true
         },
 
+        // Google accounts have no password
         password: {
             type: String,
-            required: true
+            required: function () {
+                return !this.googleId;
+            }
+        },
+
+        googleId: {
+            type: String
+        },
+
+        // New partners wait for the admin; accounts created
+        // before this field existed count as approved
+        status: {
+            type: String,
+            enum: ["pending", "approved", "rejected"],
+            default: function () {
+                return this.isNew ? "pending" : "approved";
+            }
         }
     },
     {

@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -6,6 +5,8 @@ const cookieParser = require("cookie-parser");
 const authRoutes = require("./routes/auth.routes");
 const foodRoutes = require("./routes/food.routes");
 const orderRoutes = require("./routes/order.routes");
+const partnerRoutes = require("./routes/partner.routes");
+const adminRoutes = require("./routes/admin.routes");
 
 const app = express();
 
@@ -42,6 +43,12 @@ app.get("/", (req, res) => {
 
 // AUTHENTICATION ROUTES
 app.use("/api/auth", authRoutes);
+
+// FOOD PARTNER APPROVAL STATUS AND GOOGLE SIGN-IN
+app.use("/api/partner", partnerRoutes);
+
+// ADMIN ROUTES
+app.use("/api/admin", adminRoutes);
 
 // FOOD ROUTES
 app.use("/api/food", foodRoutes);

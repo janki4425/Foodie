@@ -3,6 +3,7 @@ const foodController = require("../controllers/food.controller");
 const authMiddleware = require("../middlewares/auth.middleware");
 const multer = require("multer");
 
+const { requireApproved } = require("../middlewares/approval.middleware");
 const router = express.Router();
 
 // Multer configuration
@@ -36,6 +37,7 @@ router.get("/", foodController.getAllFoods);
 router.get(
     "/my-foods",
     authMiddleware.authFoodPartnerMiddleware,
+    requireApproved,
     foodController.getMyFoods
 );
 
@@ -43,6 +45,7 @@ router.get(
 router.post(
     "/",
     authMiddleware.authFoodPartnerMiddleware,
+    requireApproved,
     upload.single("image"),
     foodController.createFood
 );
@@ -51,6 +54,7 @@ router.post(
 router.put(
     "/:id",
     authMiddleware.authFoodPartnerMiddleware,
+    requireApproved,
     upload.single("image"),
     foodController.updateFood
 );
@@ -59,6 +63,7 @@ router.put(
 router.delete(
     "/:id",
     authMiddleware.authFoodPartnerMiddleware,
+    requireApproved,
     foodController.deleteFood
 );
 

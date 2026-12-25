@@ -1,4 +1,5 @@
 const express = require("express");
+const { requireApproved } = require("../middlewares/approval.middleware");
 const router = express.Router();
 
 const orderController = require("../controllers/order.controller");
@@ -43,12 +44,14 @@ router.put(
 router.get(
     "/partner-orders",
     authFoodPartnerMiddleware,
+    requireApproved,
     orderController.getPartnerOrders
 );
 
 router.put(
     "/:orderId/status",
     authFoodPartnerMiddleware,
+    requireApproved,
     orderController.updatePartnerOrderStatus
 );
 

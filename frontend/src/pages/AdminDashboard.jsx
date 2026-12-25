@@ -1,0 +1,150 @@
+import { useCallback, useEffect, useState } from "react";
+import "./AdminDashboard.css";
+
+const baseurl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+
+async function api(path, method = "GET", body) {
+    const response = await fetch(`${baseurl}/api/admin${path}`, {
+        method,
+        credentials: "include",
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        const error = new Error(data.message || "Request failed");
+        error.status = response.status;
+        throw error;
+    }
+
+    return data;
+}
+
+function AdminDashboard() {
+    const [loggedIn, setLoggedIn] = useState(false);
+    const [tab, setTab] = useState("pending");
+    const [partners, setPartners] = useState([]);
+    const [login, setLogin] = useState({ email: "", password: "" });
+    const [message, setMessage] = useState("");
+    const [busyId, setBusyId] = useState(null);
+
+    const load = useCallback(async () => {
+        try {
+            const data = await api(`/partners?status=${tab}`);
+            setPartners(data.partners);
+            setLoggedIn(true);
+        } catch (error) {
+            if (error.status === 401) setLoggedIn(false);
+            else setMessage(error.message);
+        }
+    }, [tab]);
+
+    useEffect(() => {
+        load();
+    }, [load]);
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        setMessage("");
+
+        try {
+            await api("/login", "POST", login);
+            setLogin({ email: "", password: "" });
+            await load();
+        } catch (error) {
+            setMessage(error.message);
+        }
+    }
+
+    async function handleLogout() {
+        await api("/logout", "POST").catch(() => {});
+        setLoggedIn(false);
+        setPartners([]);
+        setMessage("");
+    }
+
+    async function decide(id, status) {
+        let reason = "";
+
+        if (status === "rejected") {
+            reason = window.prompt("Reason for rejection (sent in the email):");
+            if (reason === null) return;
+        }
+
+        setBusyId(id);
+        setMessage("");
+
+        try {
+            const data = await api(`/partners/${id}`, "PATCH", { status, reason });
+            setMessage(data.message);
+            await load();
+        } catch (error) {
+            setMessage(error.message);
+        } finally {
+            setBusyId(null);
+        }
+    }
+
+    if (!loggedIn) {
+        return (
+            <main className="admin admin-login">
+                <form className="admin-card" onSubmit={handleLogin}>
+                    <h1>Admin Login</h1>
+                    <input type="email" placeholder="Admin email" required value={login.email}
+                        onChange={(e) => setLogin({ ...login, email: e.target.value })} />
+                    <input type="password" placeholder="Password" required value={login.password}
+                        onChange={(e) => setLogin({ ...login, password: e.target.value })} />
+                    <button type="submit" className="admin-btn admin-primary">Login</button>
+                    {message && <p role="alert">{message}</p>}
+                </form>
+            </main>
+        );
+    }
+
+    return (
+        <main className="admin">
+            <header className="admin-row">
+                <h1>Food Partner Approvals</h1>
+                <button type="button" className="admin-btn" onClick={handleLogout}>Logout</button>
+            </header>
+
+            <nav className="admin-tabs">
+                {["pending", "approved", "rejected"].map((name) => (
+                    <button key={name} type="button"
+                        className={`admin-btn ${tab === name ? "admin-primary" : ""}`}
+                        onClick={() => { setTab(name); setPartners([]); setMessage(""); }}>
+                        {name[0].toUpperCase() + name.slice(1)}
+                    </button>
+                ))}
+                <button type="button" className="admin-btn" onClick={load}>↻ Refresh</button>
+            </nav>
+
+            {message && <p role="status" className="admin-message">{message}</p>}
+            {partners.length === 0 && <p>No {tab} food partners.</p>}
+
+            {partners.map((partner) => (
+                <article className="admin-card admin-row" key={partner._id}>
+                    <div>
+                        <strong>{partner.name}</strong>
+                        <p>{partner.email}</p>
+                        <small>Registered {new Date(partner.createdAt).toLocaleDateString("en-IN")}</small>
+                    </div>
+                    <div className="admin-tabs">
+                        <button type="button" className="admin-btn admin-approve" disabled={busyId === partner._id}
+                            onClick={() => decide(partner._id, "approved")}>
+                            {tab === "approved" ? "Resend email" : "Approve"}
+                        </button>
+                        <button type="button" className="admin-btn admin-reject" disabled={busyId === partner._id}
+                            onClick={() => decide(partner._id, "rejected")}>
+                            {tab === "rejected" ? "Resend email" : "Reject"}
+                        </button>
+                    </div>
+                </article>
+            ))}
+        </main>
+    );
+}
+
+export default AdminDashboard;

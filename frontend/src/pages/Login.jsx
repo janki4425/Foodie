@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
@@ -101,7 +100,11 @@ function Login() {
         setLoading(true);
 
         try {
-            const response = await fetch(`${API_URL}/api/auth/google`, {
+            const googlePath = role === "customer"
+                ? "/api/auth/google"
+                : "/api/partner/google";
+
+            const response = await fetch(`${API_URL}${googlePath}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -121,7 +124,7 @@ function Login() {
                 return;
             }
 
-            navigate("/customer");
+            navigate(role === "customer" ? "/customer" : "/food-partner");
 
         } catch (error) {
             console.error("Google login error:", error);
@@ -226,15 +229,14 @@ function Login() {
 
                 </form>
 
-                {/* Google login for customers only */}
-                {role === "customer" && (
-                    <>
-                        <div className="google-divider">
+                {/* Google login for both roles */}
+                                        <div className="google-divider">
                             <span>OR</span>
                         </div>
 
                         <div className="google-login">
                             <GoogleLogin
+                                key={role}
                                 onSuccess={handleGoogleSuccess}
                                 onError={() => {
                                     setMessage("Google login was unsuccessful.");
@@ -246,8 +248,6 @@ function Login() {
                                 width="300"
                             />
                         </div>
-                    </>
-                )}
 
                 {message && (
                     <p

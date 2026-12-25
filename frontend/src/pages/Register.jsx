@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
@@ -65,8 +64,26 @@ function Register() {
                 return;
             }
 
-            alert("Registration successful! Please login.");
-            navigate("/login");
+            if (role === "customer") {
+                alert("Registration successful! Please login.");
+                navigate("/login");
+                return;
+            }
+
+            // Log the partner in so they see the approval waiting screen
+            const loginResponse = await fetch(`${baseurl}/api/auth/food-partner/login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    email: registerData.email,
+                    password: registerData.password
+                })
+            });
+
+            navigate(loginResponse.ok ? "/food-partner" : "/login");
 
         } catch (error) {
             console.error(error);
@@ -93,7 +110,11 @@ function Register() {
         setLoading(true);
 
         try {
-            const response = await fetch(`${baseurl}/api/auth/google`, {
+            const googlePath = role === "customer"
+                ? "/api/auth/google"
+                : "/api/partner/google";
+
+            const response = await fetch(`${baseurl}${googlePath}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -111,7 +132,7 @@ function Register() {
                 return;
             }
 
-            navigate("/customer");
+            navigate(role === "customer" ? "/customer" : "/food-partner");
 
         } catch (error) {
             console.error(error);
@@ -256,15 +277,14 @@ function Register() {
 
                 </form>
 
-                {/* GOOGLE SIGN UP - CUSTOMER ONLY */}
-                {role === "customer" && (
-                    <>
-                        <div className="google-divider">
+                {/* GOOGLE SIGN UP - BOTH ROLES */}
+                                        <div className="google-divider">
                             <span>OR</span>
                         </div>
 
                         <div className="google-login">
                             <GoogleLogin
+                                key={role}
                                 onSuccess={handleGoogleSuccess}
                                 onError={() =>
                                     setMessage("Google registration was unsuccessful.")
@@ -276,8 +296,6 @@ function Register() {
                                 width="300"
                             />
                         </div>
-                    </>
-                )}
 
                 {message && (
                     <p
