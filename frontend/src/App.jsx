@@ -1,6 +1,4 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { GoogleOAuthProvider } from "@react-oauth/google";
 
 import "./App.css";
 
@@ -9,45 +7,48 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import CustomerDashboard from "./pages/CustomerDashboard";
 import FoodPartnerDashboard from "./pages/FoodPartnerDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
+import PartnerGate from "./components/PartnerGate";
 
 function App() {
     return (
-        <GoogleOAuthProvider
-            clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}
-        >
-            <BrowserRouter>
-                <Routes>
+        <BrowserRouter>
+            <Routes>
 
-                    <Route path="/" element={<Home />} />
+                <Route path="/" element={<Home />} />
 
-                    <Route path="/login" element={<Login />} />
+                <Route path="/login" element={<Login />} />
 
-                    <Route path="/register" element={<Register />} />
+                <Route path="/register" element={<Register />} />
 
-                    <Route
-                        path="/customer"
-                        element={
-                            <ProtectedRoute role="user">
-                                <CustomerDashboard />
-                            </ProtectedRoute>
-                        }
-                    />
+                <Route
+                    path="/customer"
+                    element={
+                        <ProtectedRoute role="user">
+                            <CustomerDashboard />
+                        </ProtectedRoute>
+                    }
+                />
 
-                    <Route
-                        path="/food-partner"
-                        element={
-                            <ProtectedRoute role="foodPartner">
+                <Route
+                    path="/food-partner"
+                    element={
+                        <ProtectedRoute role="foodPartner">
+                            <PartnerGate>
                                 <FoodPartnerDashboard />
-                            </ProtectedRoute>
-                        }
-                    />
+                            </PartnerGate>
+                        </ProtectedRoute>
+                    }
+                />
 
-                    <Route path="*" element={<Navigate to="/" replace />} />
+                {/* Admin page has its own login */}
+                <Route path="/admin" element={<AdminDashboard />} />
 
-                </Routes>
-            </BrowserRouter>
-        </GoogleOAuthProvider>
+                <Route path="*" element={<Navigate to="/" replace />} />
+
+            </Routes>
+        </BrowserRouter>
     );
 }
 
