@@ -2,7 +2,6 @@ const crypto = require("crypto");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const FoodPartner = require("../models/foodpartner.model");
-const { sendPartnerStatusEmail } = require("../services/email.service");
 
 const router = express.Router();
 
@@ -60,7 +59,7 @@ router.get("/partners", async (req, res) => {
             : { status };
 
         const partners = await FoodPartner.find(filter)
-            .select("name email createdAt")
+            .select("name restaurantName email createdAt")
             .sort({ createdAt: -1 })
             .lean();
 
@@ -81,7 +80,13 @@ router.patch("/partners/:id", async (req, res) => {
 
         const partner = await FoodPartner.findByIdAndUpdate(
             req.params.id,
-            { status },
+            {
+                status,
+                approvalNotice: status === "approved",
+                rejectionReason: status === "rejected"
+                    ? String(reason || "").trim().slice(0, 200)
+                    : ""
+            },
             { new: true }
         );
 
@@ -89,13 +94,7 @@ router.patch("/partners/:id", async (req, res) => {
             return res.status(404).json({ message: "Food partner not found" });
         }
 
-        try {
-            await sendPartnerStatusEmail(partner, String(reason || "").trim());
-            res.json({ message: `Partner ${status} and email sent to ${partner.email}` });
-        } catch (error) {
-            console.log("Email error:", error.message);
-            res.json({ message: `Partner ${status}, but the email could not be sent.` });
-        }
+        res.json({ message: `${partner.restaurantName || partner.name} has been ${status}` });
     } catch (error) {
         console.log("Admin update error:", error);
         res.status(500).json({ message: "Unable to update food partner" });

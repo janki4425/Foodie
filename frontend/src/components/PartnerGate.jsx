@@ -17,6 +17,10 @@ function PartnerGate({ children }) {
     const navigate = useNavigate();
     const [partner, setPartner] = useState(null);
     const [error, setError] = useState("");
+    const [restaurantName, setRestaurantName] = useState("");
+    const [permission, setPermission] = useState(
+        "Notification" in window ? Notification.permission : "unsupported"
+    );
 
     const check = useCallback(async () => {
         try {
@@ -42,6 +46,50 @@ function PartnerGate({ children }) {
         return () => clearInterval(timer);
     }, [status, check]);
 
+    // Browser pop-up when the approval arrives (needs permission)
+    const approvalNotice = partner?.approvalNotice;
+
+    useEffect(() => {
+        if (!approvalNotice || permission !== "granted") return;
+
+        try {
+            new Notification("Foodie", {
+                body: "Your food partner account is approved!",
+                tag: "partner-approved"
+            });
+        } catch {
+            // Some mobile browsers block this; the on-screen message still shows
+        }
+    }, [approvalNotice, permission]);
+
+    async function send(path, method, body) {
+        const response = await fetch(`${baseurl}/api/partner${path}`, {
+            method,
+            credentials: "include",
+            headers: body ? { "Content-Type": "application/json" } : undefined,
+            body: body ? JSON.stringify(body) : undefined
+        });
+
+        if (!response.ok) throw new Error();
+    }
+
+    async function openDashboard() {
+        // Even if saving fails, let the partner continue
+        await send("/notice-seen", "POST").catch(() => {});
+        setPartner((current) => ({ ...current, approvalNotice: false }));
+    }
+
+    async function saveRestaurant(e) {
+        e.preventDefault();
+
+        try {
+            await send("/restaurant", "PUT", { restaurantName });
+            await check();
+        } catch {
+            setError("Unable to save the restaurant name.");
+        }
+    }
+
     async function logout() {
         await fetch(`${baseurl}/api/auth/food-partner/logout`, {
             method: "POST",
@@ -50,7 +98,18 @@ function PartnerGate({ children }) {
         navigate("/login", { replace: true });
     }
 
-    if (status === "approved") return children;
+    if (status === "approved" && !partner.approvalNotice) return children;
+
+    if (status === "approved") {
+        return (
+            <main style={box}>
+                <span style={{ fontSize: "3rem" }}>🎉</span>
+                <h1 style={{ fontSize: "1.6rem", fontWeight: 800 }}>Your account is approved!</h1>
+                <p>The admin accepted your request. You can now add your food items.</p>
+                <button type="button" style={button} onClick={openDashboard}>Open Dashboard</button>
+            </main>
+        );
+    }
 
     const rejected = status === "rejected";
 
@@ -66,10 +125,29 @@ function PartnerGate({ children }) {
                     </h1>
                     <p>
                         {rejected
-                            ? "The admin did not approve this account."
-                            : `Hi ${partner.name}, you can add food once the admin accepts your request. We will email ${partner.email}.`}
+                            ? `The admin did not approve this account. ${partner.rejectionReason}`
+                            : `Hi ${partner.name}, you can add food once the admin accepts your request. You will be notified here.`}
                     </p>
                     {!rejected && <p style={{ color: "#7a736b" }}>This page updates automatically.</p>}
+                    {!rejected && !partner.restaurantName && (
+                        <form onSubmit={saveRestaurant} style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                            <input
+                                required
+                                maxLength={80}
+                                placeholder="Your restaurant name"
+                                value={restaurantName}
+                                onChange={(e) => setRestaurantName(e.target.value)}
+                                style={{ padding: "12px", border: "1px solid #d8d1c8", borderRadius: "10px" }}
+                            />
+                            <button type="submit" style={button}>Save</button>
+                        </form>
+                    )}
+                    {!rejected && permission === "default" && (
+                        <button type="button" style={button}
+                            onClick={() => Notification.requestPermission().then(setPermission)}>
+                            🔔 Notify me
+                        </button>
+                    )}
                     {error && <p style={{ color: "red" }}>{error}</p>}
                     {!rejected && <button type="button" style={button} onClick={check}>Check again</button>}
                     <button type="button" style={button} onClick={logout}>Logout</button>

@@ -8,6 +8,23 @@ const foodPartnerSchema = new mongoose.Schema(
             trim: true
         },
 
+        restaurantName: {
+            type: String,
+            trim: true,
+            maxlength: 80
+        },
+
+        // True until the partner has seen the approval message
+        approvalNotice: {
+            type: Boolean,
+            default: false
+        },
+
+        rejectionReason: {
+            type: String,
+            default: ""
+        },
+
         email: {
             type: String,
             required: true,

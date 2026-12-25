@@ -10,6 +10,7 @@ function Register() {
 
     const [registerData, setRegisterData] = useState({
         name: "",
+        restaurantName: "",
         email: "",
         password: "",
         confirmPassword: ""
@@ -53,7 +54,8 @@ function Register() {
                 body: JSON.stringify({
                     name: registerData.name,
                     email: registerData.email,
-                    password: registerData.password
+                    password: registerData.password,
+                    restaurantName: registerData.restaurantName
                 })
             });
 
@@ -221,6 +223,26 @@ function Register() {
                             })
                         }
                     />
+
+                    {role === "foodPartner" && (
+                        <>
+                            <label>Restaurant Name</label>
+
+                            <input
+                                type="text"
+                                placeholder="Enter your restaurant name"
+                                required
+                                maxLength={80}
+                                value={registerData.restaurantName}
+                                onChange={(e) =>
+                                    setRegisterData({
+                                        ...registerData,
+                                        restaurantName: e.target.value
+                                    })
+                                }
+                            />
+                        </>
+                    )}
 
                     <label>Email Address</label>
 

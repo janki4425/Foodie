@@ -69,7 +69,7 @@ function AdminDashboard() {
         let reason = "";
 
         if (status === "rejected") {
-            reason = window.prompt("Reason for rejection (sent in the email):");
+            reason = window.prompt("Reason for rejection (shown to the partner):");
             if (reason === null) return;
         }
 
@@ -127,19 +127,23 @@ function AdminDashboard() {
             {partners.map((partner) => (
                 <article className="admin-card admin-row" key={partner._id}>
                     <div>
-                        <strong>{partner.name}</strong>
-                        <p>{partner.email}</p>
+                        <strong>{partner.restaurantName || "Restaurant name not added"}</strong>
+                        <p>{partner.name} · {partner.email}</p>
                         <small>Registered {new Date(partner.createdAt).toLocaleDateString("en-IN")}</small>
                     </div>
                     <div className="admin-tabs">
-                        <button type="button" className="admin-btn admin-approve" disabled={busyId === partner._id}
-                            onClick={() => decide(partner._id, "approved")}>
-                            {tab === "approved" ? "Resend email" : "Approve"}
-                        </button>
-                        <button type="button" className="admin-btn admin-reject" disabled={busyId === partner._id}
-                            onClick={() => decide(partner._id, "rejected")}>
-                            {tab === "rejected" ? "Resend email" : "Reject"}
-                        </button>
+                        {tab !== "approved" && (
+                            <button type="button" className="admin-btn admin-approve" disabled={busyId === partner._id}
+                                onClick={() => decide(partner._id, "approved")}>
+                                Approve
+                            </button>
+                        )}
+                        {tab !== "rejected" && (
+                            <button type="button" className="admin-btn admin-reject" disabled={busyId === partner._id}
+                                onClick={() => decide(partner._id, "rejected")}>
+                                Reject
+                            </button>
+                        )}
                     </div>
                 </article>
             ))}

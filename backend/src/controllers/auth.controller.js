@@ -37,8 +37,18 @@ function register(Model, key, label) {
                 return res.status(409).json({ message: `${label} already registered` });
             }
 
+            const details = {};
+
+            if (Model === FoodPartner) {
+                details.restaurantName = String(req.body.restaurantName || "").trim();
+
+                if (!details.restaurantName) {
+                    return res.status(400).json({ message: "Restaurant name is required" });
+                }
+            }
+
             const hashedPassword = await bcrypt.hash(password, 10);
-            const account = await Model.create({ name, email, password: hashedPassword });
+            const account = await Model.create({ name, email, password: hashedPassword, ...details });
 
             res.status(201).json({
                 message: `${label} registered successfully`,
