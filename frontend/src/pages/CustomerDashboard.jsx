@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CartDrawer from "../components/CartDrawer";
+import printBill from "../utils/printBill";
 
 function CustomerDashboard() {
     const baseurl = import.meta.env.VITE_API_URL;
@@ -282,6 +283,25 @@ function CustomerDashboard() {
         setOrderMessage("");
 
         setShowCart(true);
+    }
+
+    // Add or remove one directly from a menu card
+    function changeCardQuantity(food, step) {
+        setCart(previous => {
+            const current = previous.find(item => item._id === food._id);
+
+            if (!current) {
+                return step > 0 ? [...previous, { ...food, quantity: 1 }] : previous;
+            }
+
+            const next = Math.min(current.quantity + step, 20);
+
+            return next < 1
+                ? previous.filter(item => item._id !== food._id)
+                : previous.map(item =>
+                    item._id === food._id ? { ...item, quantity: next } : item
+                );
+        });
     }
 
     // INCREASE CART QUANTITY
@@ -873,9 +893,25 @@ function CustomerDashboard() {
                                     <div className="food-partner-info">
                                         <span>🏪</span>
                                         <span>
-                                            {food.foodPartner?.name || "Food Partner"}
+                                            {food.foodPartner?.restaurantName || food.foodPartner?.name || "Food Partner"}
                                         </span>
                                     </div>
+
+                                    {food.isAvailable === false ? (
+                                        <p style={{ color: "#c4271d", fontWeight: "bold", margin: "12px 0" }}>
+                                            Out of stock
+                                        </p>
+                                    ) : (
+                                        <div style={stepperStyle}>
+                                            <button type="button" style={stepButtonStyle} aria-label="Remove one"
+                                                onClick={() => changeCardQuantity(food, -1)}>−</button>
+                                            <strong>
+                                                {cart.find(item => item._id === food._id)?.quantity || 0} in cart
+                                            </strong>
+                                            <button type="button" style={stepButtonStyle} aria-label="Add one"
+                                                onClick={() => changeCardQuantity(food, 1)}>+</button>
+                                        </div>
+                                    )}
 
                                     <button
                                         className="food-card-button"
@@ -1038,6 +1074,13 @@ function CustomerDashboard() {
 
                                 {cancelButton(order)}
 
+                                {order.orderStatus !== "Cancelled" && (
+                                    <button type="button" style={billButtonStyle}
+                                        onClick={() => printBill(order)}>
+                                        Generate Bill
+                                    </button>
+                                )}
+
                                 {["Cancelled", "Delivered"].includes(order.orderStatus) && (
                                     <button
                                         type="button"
@@ -1189,8 +1232,9 @@ function CustomerDashboard() {
                             <button
                                 className="place-order-button"
                                 onClick={addToCart}
+                                disabled={selectedFood.isAvailable === false}
                             >
-                                Add to Cart
+                                {selectedFood.isAvailable === false ? "Out of stock" : "Add to Cart"}
                             </button>
 
                         </div>
@@ -1444,6 +1488,21 @@ const cancelButtonStyle = {
     color: "#c4271d",
     fontWeight: "bold",
     cursor: "pointer"
+};
+
+const stepperStyle = {
+    display: "flex", justifyContent: "space-between", alignItems: "center",
+    margin: "12px 0", padding: "6px", borderRadius: "10px", background: "#fff0e8"
+};
+
+const stepButtonStyle = {
+    width: "34px", height: "34px", border: 0, borderRadius: "8px",
+    background: "#f15a24", color: "#fff", fontSize: "18px", cursor: "pointer"
+};
+
+const billButtonStyle = {
+    margin: "12px 0 0 10px", padding: "9px 16px", border: 0, borderRadius: "8px",
+    background: "#f15a24", color: "#fff", fontWeight: "bold", cursor: "pointer"
 };
 
 export default CustomerDashboard;

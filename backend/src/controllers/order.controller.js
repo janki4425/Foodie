@@ -113,6 +113,12 @@ async function createOrder(req, res) {
         let itemTotal = 0;
 
         for (const food of foods) {
+            if (food.isAvailable === false) {
+                return res.status(400).json({
+                    message: `${food.name} is out of stock. Please remove it from your cart.`
+                });
+            }
+
             const quantity = quantityMap.get(String(food._id));
             const price = Number(food.price);
 

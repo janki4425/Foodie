@@ -52,7 +52,9 @@ function Register() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    name: registerData.name,
+                    name: role === "foodPartner"
+                        ? registerData.restaurantName
+                        : registerData.name,
                     email: registerData.email,
                     password: registerData.password,
                     restaurantName: registerData.restaurantName
@@ -209,20 +211,24 @@ function Register() {
                 {/* REGISTER FORM */}
                 <form onSubmit={handleRegister}>
 
-                    <label>Full Name</label>
+                    {role === "customer" && (
+                        <>
+                        <label>Full Name</label>
 
-                    <input
-                        type="text"
-                        placeholder="Enter your name"
-                        required
-                        value={registerData.name}
-                        onChange={(e) =>
-                            setRegisterData({
-                                ...registerData,
-                                name: e.target.value
-                            })
-                        }
-                    />
+                        <input
+                            type="text"
+                            placeholder="Enter your name"
+                            required
+                            value={registerData.name}
+                            onChange={(e) =>
+                                setRegisterData({
+                                    ...registerData,
+                                    name: e.target.value
+                                })
+                            }
+                        />
+                        </>
+                    )}
 
                     {role === "foodPartner" && (
                         <>

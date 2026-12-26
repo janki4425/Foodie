@@ -1,0 +1,22 @@
+.foodpartner-dashboard { max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; background: #faf8f5; color: #27231f; }
+.foodpartner-dashboard .foodpartner-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 20px 24px; border-radius: 18px; background: #27231f; color: #fff; }
+.foodpartner-dashboard .foodpartner-header h1 { font-size: 1.5rem; font-weight: 800; }
+.foodpartner-dashboard .foodpartner-section { margin-top: 24px; padding: 24px; background: #fff; border: 1px solid #ece6de; border-radius: 18px; box-shadow: 0 4px 18px rgba(0,0,0,.05); }
+.foodpartner-dashboard h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 16px; }
+.foodpartner-dashboard .foodpartner-form { display: grid; gap: 12px; }
+.foodpartner-dashboard input, .foodpartner-dashboard textarea { width: 100%; padding: 12px 14px; border: 1px solid #ddd5cb; border-radius: 10px; background: #fff; }
+.foodpartner-dashboard .submit, .foodpartner-dashboard .logout-btn, .foodpartner-dashboard .edit-btn, .foodpartner-dashboard .delete-btn, .foodpartner-dashboard .cancel-btn, .foodpartner-dashboard .stock-btn { padding: 10px 16px; border-radius: 10px; border: 1px solid #ddd5cb; background: #fff; color: #27231f; font-weight: 700; cursor: pointer; }
+.foodpartner-dashboard .submit, .foodpartner-dashboard .logout-btn { background: #f15a24; border-color: #f15a24; color: #fff; }
+.foodpartner-dashboard .delete-btn { color: #c4271d; border-color: #c4271d; }
+.foodpartner-dashboard .stock-btn.in { color: #18803a; border-color: #18803a; }
+.foodpartner-dashboard .stock-btn.out { background: #c4271d; border-color: #c4271d; color: #fff; }
+.foodpartner-dashboard .foodpartner-food-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 18px; }
+.foodpartner-dashboard .foodpartner-food-card { overflow: hidden; border: 1px solid #ece6de; border-radius: 16px; background: #fff; }
+.foodpartner-dashboard .foodpartner-food-image { width: 100%; height: 180px; object-fit: cover; }
+.foodpartner-dashboard .foodpartner-food-details, .foodpartner-dashboard .foodpartner-food-card .foodpartner-form { padding: 16px; }
+.foodpartner-dashboard .foodpartner-food-price { color: #f15a24; font-weight: 800; margin: 8px 0; }
+.foodpartner-dashboard .foodpartner-food-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.fp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 24px; }
+.fp-stats div { padding: 18px 20px; background: #fff; border: 1px solid #ece6de; border-left: 5px solid #f15a24; border-radius: 14px; }
+.fp-stats span { display: block; color: #7a736b; font-size: .85rem; }
+.fp-stats strong { font-size: 1.6rem; }

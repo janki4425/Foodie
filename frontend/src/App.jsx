@@ -10,6 +10,7 @@ import FoodPartnerDashboard from "./pages/FoodPartnerDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PartnerGate from "./components/PartnerGate";
+import Legal from "./pages/Legal";
 
 function App() {
     return (
@@ -44,6 +45,9 @@ function App() {
 
                 {/* Admin page has its own login */}
                 <Route path="/admin" element={<AdminDashboard />} />
+
+                <Route path="/privacy" element={<Legal type="privacy" />} />
+                <Route path="/terms" element={<Legal type="terms" />} />
 
                 <Route path="*" element={<Navigate to="/" replace />} />
 

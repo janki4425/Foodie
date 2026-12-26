@@ -3,6 +3,8 @@ const express = require("express");
 const jwt = require("jsonwebtoken");
 const FoodPartner = require("../models/foodpartner.model");
 
+const { sendPartnerStatusEmail } = require("../services/email.service");
+
 const router = express.Router();
 
 const cookieOptions = {
@@ -44,6 +46,64 @@ router.use((req, res, next) => {
         next();
     } catch {
         res.status(401).json({ message: "Admin login required" });
+    }
+});
+
+// Delivered sales for each food partner
+router.get("/sales", async (req, res) => {
+    try {
+        const sales = await require("../models/order.model").aggregate([
+            { $unwind: "$partnerOrders" },
+            { $match: { "partnerOrders.status": "Delivered" } },
+            { $group: {
+                _id: "$partnerOrders.foodPartner",
+                total: { $sum: "$partnerOrders.subtotal" },
+                orders: { $sum: 1 }
+            } },
+            { $sort: { total: -1 } }
+        ]);
+
+        const partners = await FoodPartner.find({ _id: { $in: sales.map((s) => s._id) } })
+            .select("name restaurantName")
+            .lean();
+        const names = new Map(partners.map((p) => [String(p._id), p.restaurantName || p.name]));
+
+        res.json({
+            sales: sales.map((s) => ({ ...s, name: names.get(String(s._id)) || "Removed partner" }))
+        });
+    } catch (error) {
+        console.log("Sales error:", error);
+        res.status(500).json({ message: "Unable to load sales" });
+    }
+});
+
+// One row per restaurant section of every order, for the sales dashboard
+router.get("/analytics", async (req, res) => {
+    try {
+        const Order = require("../models/order.model");
+
+        // Unpaid online orders are not real orders
+        const orders = await Order.find({
+            $or: [{ paymentMethod: "COD" }, { paymentStatus: "Paid" }]
+        })
+            .populate("partnerOrders.foodPartner", "name restaurantName")
+            .lean();
+
+        const rows = orders.flatMap((order) =>
+            (order.partnerOrders || []).map((section) => ({
+                id: String(order._id),
+                date: order.createdAt,
+                partner: section.foodPartner?.restaurantName || section.foodPartner?.name || "Removed partner",
+                status: section.status,
+                amount: section.subtotal,
+                items: section.items
+            }))
+        );
+
+        res.json({ rows });
+    } catch (error) {
+        console.log("Analytics error:", error);
+        res.status(500).json({ message: "Unable to load sales" });
     }
 });
 
@@ -94,10 +154,35 @@ router.patch("/partners/:id", async (req, res) => {
             return res.status(404).json({ message: "Food partner not found" });
         }
 
-        res.json({ message: `${partner.restaurantName || partner.name} has been ${status}` });
+        const name = partner.restaurantName || partner.name;
+
+        try {
+            await sendPartnerStatusEmail(partner, partner.rejectionReason);
+            res.json({ message: `${name} has been ${status} and emailed at ${partner.email}` });
+        } catch (error) {
+            console.log("Email error:", error.message);
+            res.json({ message: `${name} has been ${status}, but the email could not be sent.` });
+        }
     } catch (error) {
         console.log("Admin update error:", error);
         res.status(500).json({ message: "Unable to update food partner" });
+    }
+});
+
+// Send the status email again
+router.post("/partners/:id/email", async (req, res) => {
+    try {
+        const partner = await FoodPartner.findById(req.params.id);
+
+        if (!partner || partner.status === "pending") {
+            return res.status(400).json({ message: "Approve or reject this partner first" });
+        }
+
+        await sendPartnerStatusEmail(partner, partner.rejectionReason);
+        res.json({ message: `Email sent to ${partner.email}` });
+    } catch (error) {
+        console.log("Email error:", error.message);
+        res.status(500).json({ message: `The email could not be sent: ${error.message}` });
     }
 });
 

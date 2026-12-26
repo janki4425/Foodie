@@ -84,4 +84,26 @@ router.use((err, req, res, next) => {
     next();
 });
 
+// FOOD PARTNER: IN STOCK / OUT OF STOCK
+router.patch(
+    "/:id/availability",
+    authMiddleware.authFoodPartnerMiddleware,
+    requireApproved,
+    async (req, res) => {
+        try {
+            const food = await require("../models/food.model").findOneAndUpdate(
+                { _id: req.params.id, foodPartner: req.foodPartner._id },
+                { isAvailable: req.body.isAvailable === true },
+                { new: true }
+            );
+
+            if (!food) return res.status(404).json({ message: "Food item not found" });
+            res.json({ food });
+        } catch (error) {
+            console.log("Stock update error:", error);
+            res.status(500).json({ message: "Unable to update stock" });
+        }
+    }
+);
+
 module.exports = router;

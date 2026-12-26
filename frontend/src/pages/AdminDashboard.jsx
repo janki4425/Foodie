@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import Analytics from "../components/Analytics";
 import "./AdminDashboard.css";
 
 const baseurl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
@@ -87,6 +88,20 @@ function AdminDashboard() {
         }
     }
 
+    async function sendEmail(id) {
+        setBusyId(id);
+        setMessage("");
+
+        try {
+            const data = await api(`/partners/${id}/email`, "POST");
+            setMessage(data.message);
+        } catch (error) {
+            setMessage(error.message);
+        } finally {
+            setBusyId(null);
+        }
+    }
+
     if (!loggedIn) {
         return (
             <main className="admin admin-login">
@@ -104,11 +119,15 @@ function AdminDashboard() {
     }
 
     return (
-        <main className="admin">
+        <main className="admin" style={{ maxWidth: "1200px" }}>
             <header className="admin-row">
-                <h1>Food Partner Approvals</h1>
+                <h1>Admin Dashboard</h1>
                 <button type="button" className="admin-btn" onClick={handleLogout}>Logout</button>
             </header>
+
+            <Analytics admin />
+
+            <h2>Food partners</h2>
 
             <nav className="admin-tabs">
                 {["pending", "approved", "rejected"].map((name) => (
@@ -132,6 +151,12 @@ function AdminDashboard() {
                         <small>Registered {new Date(partner.createdAt).toLocaleDateString("en-IN")}</small>
                     </div>
                     <div className="admin-tabs">
+                        {tab !== "pending" && (
+                            <button type="button" className="admin-btn" disabled={busyId === partner._id}
+                                onClick={() => sendEmail(partner._id)}>
+                                Send email
+                            </button>
+                        )}
                         {tab !== "approved" && (
                             <button type="button" className="admin-btn admin-approve" disabled={busyId === partner._id}
                                 onClick={() => decide(partner._id, "approved")}>

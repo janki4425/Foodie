@@ -11,7 +11,9 @@ function Home() {
             {/* NAVBAR */}
             <nav className="home-navbar">
                 <div className="home-logo">
-                    <span>🍔</span> Foodie
+                    <img src="/logo.png" alt="" width="36" height="36"
+     style={{ verticalAlign: "middle", borderRadius: 8, marginRight: 8 }} />
+Foodie
                 </div>
 
                 <div className="home-nav-buttons">

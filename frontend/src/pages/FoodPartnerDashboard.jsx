@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PartnerOrders from "../components/PartnerOrders";
+import SalesStats from "../components/SalesStats";
+import "./PartnerPro.css";
 
 // Shrinks a photo in the browser so much less data goes to ImageKit
 async function compressImage(file, maxSize = 1000, quality = 0.8) {
@@ -151,6 +153,25 @@ function FoodPartnerDashboard() {
             );
         } finally {
             setLoading(false);
+        }
+    }
+
+    // IN STOCK / OUT OF STOCK
+    async function toggleStock(food) {
+        try {
+            const response = await fetch(`${baseurl}/api/food/${food._id}/availability`, {
+                method: "PATCH",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ isAvailable: food.isAvailable === false })
+            });
+
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message);
+
+            setFoods(current => current.map(item => item._id === food._id ? data.food : item));
+        } catch (error) {
+            setMessage(error.message || "Unable to update stock");
         }
     }
 
@@ -306,6 +327,8 @@ function FoodPartnerDashboard() {
                     Logout
                 </button>
             </header>
+
+            <SalesStats />
 
             {/* MESSAGE */}
             {message && (
@@ -486,6 +509,14 @@ function FoodPartnerDashboard() {
                                         </h3>
 
                                         <div className="foodpartner-food-actions">
+
+                                            <button
+                                                type="button"
+                                                className={`stock-btn ${food.isAvailable === false ? "out" : "in"}`}
+                                                onClick={() => toggleStock(food)}
+                                            >
+                                                {food.isAvailable === false ? "Out of stock" : "In stock"}
+                                            </button>
 
                                             <button
                                                 type="button"
