@@ -1,5 +1,9 @@
+
 {
-    "rewrites": [
-        { "source": "/(.*)", "destination": "/index.html" }
-    ]
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://foodie-8qrb.onrender.com/api/$1"
+    }
+  ]
 }
