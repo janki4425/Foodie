@@ -1,5 +1,5 @@
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import "./Home.css";
 
 function Home() {
@@ -11,9 +11,18 @@ function Home() {
             {/* NAVBAR */}
             <nav className="home-navbar">
                 <div className="home-logo">
-                    <img src="/logo.png" alt="" width="36" height="36"
-     style={{ verticalAlign: "middle", borderRadius: 8, marginRight: 8 }} />
-Foodie
+                    <img
+                        src="/logo.png"
+                        alt=""
+                        width="36"
+                        height="36"
+                        style={{
+                            verticalAlign: "middle",
+                            borderRadius: 8,
+                            marginRight: 8
+                        }}
+                    />
+                    Foodie
                 </div>
 
                 <div className="home-nav-buttons">
@@ -137,10 +146,10 @@ Foodie
 
                     <div className="home-feature-card">
                         <span>💳</span>
-                        <h3>Simple Payments</h3>
+                        <h3>Cash on Delivery</h3>
                         <p>
-                            Enjoy convenient payment options
-                            while placing your food orders.
+                            Place your food orders conveniently
+                            and pay when your order arrives.
                         </p>
                     </div>
 
@@ -152,6 +161,13 @@ Foodie
             <footer className="home-footer">
                 <h2>🍔 Foodie</h2>
                 <p>Good food. Great mood. Always.</p>
+
+                <div className="home-legal-links">
+                    <Link to="/privacy">Privacy Policy</Link>
+                    <span>|</span>
+                    <Link to="/terms">Terms of Service</Link>
+                </div>
+
                 <span>© 2026 Foodie. All rights reserved.</span>
             </footer>
 
