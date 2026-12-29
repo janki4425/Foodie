@@ -7,6 +7,11 @@ const Food = require("../models/food.model");
 // CUSTOMER: CREATE ORDER
 async function createOrder(req, res) {
     try {
+        if (req.body.paymentMethod !== "COD") {
+    return res.status(400).json({
+        message: "Only Cash on Delivery is available."
+        });
+    }
         const { items, deliveryAddress, paymentMethod } = req.body;
 
         // CHECK CUSTOMER CART

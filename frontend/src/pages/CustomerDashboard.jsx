@@ -30,7 +30,7 @@ function CustomerDashboard() {
 
     // CHECKOUT
     const [showCheckout, setShowCheckout] = useState(false);
-    const [paymentMethod, setPaymentMethod] = useState("COD");
+    const paymentMethod = "COD";
     const [placingOrder, setPlacingOrder] = useState(false);
     const [orderMessage, setOrderMessage] = useState("");
     const [orderError, setOrderError] = useState("");
@@ -376,25 +376,6 @@ function CustomerDashboard() {
         0
     );
 
-    // LOAD RAZORPAY CHECKOUT SCRIPT
-    function loadRazorpayScript() {
-        return new Promise(resolve => {
-            if (window.Razorpay) {
-                resolve(true);
-                return;
-            }
-
-            const script = document.createElement("script");
-
-            script.src = "https://checkout.razorpay.com/v1/checkout.js";
-
-            script.onload = () => resolve(true);
-            script.onerror = () => resolve(false);
-
-            document.body.appendChild(script);
-        });
-    }
-
     // UPDATE DELIVERY ADDRESS
     function handleAddressChange(event) {
         const { name, value } = event.target;
@@ -418,7 +399,7 @@ function CustomerDashboard() {
         setShowCheckout(true);
     }
 
-    // PLACE COD OR RAZORPAY ORDER
+    // PLACE CASH ON DELIVERY ORDER
     async function handlePlaceOrder(event) {
         event.preventDefault();
 
@@ -502,136 +483,18 @@ function CustomerDashboard() {
                 );
             }
 
-            // COD ORDER
-            if (paymentMethod === "COD") {
-                setOrderMessage(
-                    `Your order has been placed successfully! Order ID: ${data.order._id}`
-                );
+            setOrderMessage(
+                `Your order has been placed successfully! Order ID: ${data.order._id}`
+            );
 
-                setCart([]);
-                setShowCheckout(false);
+            setCart([]);
+            setShowCheckout(false);
 
-                await fetchOrders();
+            await fetchOrders();
 
-                alert(
-                    `Order placed successfully!\n\nOrder ID: ${data.order._id}\nPayment: Cash on Delivery\nTotal: ₹${Number(data.order.grandTotal).toFixed(2)}`
-                );
-
-                return;
-            }
-
-            // RAZORPAY PAYMENT
-            if (paymentMethod === "RAZORPAY") {
-                const scriptLoaded = await loadRazorpayScript();
-
-                if (!scriptLoaded) {
-                    throw new Error(
-                        "Unable to load Razorpay. Please check your internet connection."
-                    );
-                }
-
-                if (!data.razorpay?.key || !data.razorpay?.orderId) {
-                    throw new Error(
-                        "Razorpay payment details were not received."
-                    );
-                }
-
-                const options = {
-                    key: data.razorpay.key,
-                    amount: data.razorpay.amount,
-                    currency: data.razorpay.currency,
-                    name: "Foodie",
-                    description: "Food Order Payment",
-                    order_id: data.razorpay.orderId,
-
-                    handler: async function (paymentResponse) {
-                        try {
-                            const verifyResponse = await fetch(
-                                `${baseurl}/api/orders/verify-payment`,
-                                {
-                                    method: "POST",
-
-                                    headers: {
-                                        "Content-Type": "application/json"
-                                    },
-
-                                    credentials: "include",
-
-                                    body: JSON.stringify({
-                                        orderId: data.order._id,
-                                        razorpayOrderId:
-                                            paymentResponse.razorpay_order_id,
-                                        razorpayPaymentId:
-                                            paymentResponse.razorpay_payment_id,
-                                        razorpaySignature:
-                                            paymentResponse.razorpay_signature
-                                    })
-                                }
-                            );
-
-                            const verifyData = await verifyResponse.json();
-
-                            if (!verifyResponse.ok) {
-                                throw new Error(
-                                    verifyData.message ||
-                                    "Payment verification failed."
-                                );
-                            }
-
-                            setCart([]);
-                            setShowCheckout(false);
-
-                            setOrderMessage(
-                                `Payment successful! Your order ID is ${data.order._id}`
-                            );
-
-                            await fetchOrders();
-
-                            alert(
-                                `Payment successful!\n\nYour order has been confirmed.\nOrder ID: ${data.order._id}`
-                            );
-
-                        } catch (error) {
-                            console.error("Payment verification error:", error);
-
-                            setOrderError(
-                                "Payment was submitted, but verification failed. Please contact support with Order ID: " +
-                                data.order._id
-                            );
-                        }
-                    },
-
-                    prefill: {
-                        name: address.fullName,
-                        contact: address.phone
-                    },
-
-                    theme: {
-                        color: "#f15b35"
-                    },
-
-                    modal: {
-                        ondismiss: function () {
-                            setOrderError(
-                                "Payment was not completed. Your order is still awaiting payment."
-                            );
-                        }
-                    }
-                };
-
-                const razorpay = new window.Razorpay(options);
-
-                razorpay.on("payment.failed", function (paymentError) {
-                    console.error("Razorpay payment failed:", paymentError);
-
-                    setOrderError(
-                        paymentError.error?.description ||
-                        "Payment failed. Please try again."
-                    );
-                });
-
-                razorpay.open();
-            }
+            alert(
+                `Order placed successfully!\n\nOrder ID: ${data.order._id}\nPayment: Cash on Delivery\nTotal: ₹${Number(data.order.grandTotal).toFixed(2)}`
+            );
 
         } catch (error) {
             console.error("Order error:", error);
@@ -1403,35 +1266,9 @@ function CustomerDashboard() {
 
                             </div>
 
-                            <h3 style={{ marginTop: "22px" }}>
-                                Select Payment Method
-                            </h3>
-
-                            <label style={paymentLabelStyle}>
-                                <input
-                                    type="radio"
-                                    name="paymentMethod"
-                                    value="COD"
-                                    checked={paymentMethod === "COD"}
-                                    onChange={e =>
-                                        setPaymentMethod(e.target.value)
-                                    }
-                                />
-                                Cash on Delivery
-                            </label>
-
-                            <label style={paymentLabelStyle}>
-                                <input
-                                    type="radio"
-                                    name="paymentMethod"
-                                    value="RAZORPAY"
-                                    checked={paymentMethod === "RAZORPAY"}
-                                    onChange={e =>
-                                        setPaymentMethod(e.target.value)
-                                    }
-                                />
-                                Pay Online with Razorpay
-                            </label>
+                            <p style={{ marginTop: "22px", fontWeight: "bold" }}>
+                                Payment: Cash on Delivery
+                            </p>
 
                             <div style={{
                                 background: "#fff7f2",
@@ -1467,9 +1304,7 @@ function CustomerDashboard() {
                             >
                                 {placingOrder
                                     ? "Processing..."
-                                    : paymentMethod === "COD"
-                                        ? "Confirm Order"
-                                        : "Proceed to Payment"}
+                                    : "Confirm Order"}
                             </button>
 
                         </form>

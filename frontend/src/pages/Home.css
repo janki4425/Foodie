@@ -359,3 +359,19 @@
 .home-legal-links a:hover {
     text-decoration: underline;
 }
+.home-legal-links {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.home-legal-links a {
+    color: #ddd;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.home-legal-links a:hover {
+    color: #ff7958;
+}
