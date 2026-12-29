@@ -1,4 +1,3 @@
-
 const foodModel = require("../models/food.model");
 const storageService = require("../services/storage.service");
 const { v4: uuid } = require("uuid");
@@ -71,7 +70,7 @@ async function createFood(req, res) {
 async function getAllFoods(req, res) {
     try {
         const foods = await foodModel.find()
-            .populate("foodPartner", "name");
+            .populate("foodPartner", "name restaurantName");
 
         res.status(200).json({
             message: "Food items fetched successfully",

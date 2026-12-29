@@ -1,0 +1,7 @@
+.auth-form-container .submit-btn { border: 0; }
+.auth-form-container .role-selector button { border: 0; }
+.otp-row { display: flex; gap: 10px; align-items: stretch; margin-bottom: 20px; }
+.auth-form-container .otp-row input { flex: 1; min-width: 0; margin: 0; }
+.auth-form-container .otp-row button { flex-shrink: 0; margin: 0; padding: 0 18px; border: 1px solid #e57e3a; border-radius: 12px; background: #fff; color: #d0651f; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.auth-form-container .otp-row button:hover:not(:disabled) { background: #fff0e8; }
+.auth-form-container .otp-row button:disabled { opacity: .5; cursor: not-allowed; }

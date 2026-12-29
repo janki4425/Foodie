@@ -219,6 +219,10 @@ function Login() {
                         onChange={handleChange}
                     />
 
+                    <Link to="/forgot-password" style={{ alignSelf: "flex-end" }}>
+                        Forgot password?
+                    </Link>
+
                     <button
                         type="submit"
                         className="submit-btn"

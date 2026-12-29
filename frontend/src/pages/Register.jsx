@@ -1,6 +1,9 @@
 import { useState } from "react";
+import "./Register.css";
 import { useNavigate, Link } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
+import PasswordChecklist from "../components/PasswordChecklist";
+import { isStrong } from "../utils/passwordRules";
 
 function Register() {
     const baseurl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
@@ -13,11 +16,34 @@ function Register() {
         restaurantName: "",
         email: "",
         password: "",
-        confirmPassword: ""
+        confirmPassword: "",
+        code: ""
     });
 
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const [sending, setSending] = useState(false);
+
+    const sendCode = async () => {
+        setSending(true);
+        setMessage("");
+
+        try {
+            const response = await fetch(`${baseurl}/api/password/send-code`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: registerData.email })
+            });
+
+            const data = await response.json().catch(() => ({}));
+            setMessage(data.message || "Unable to send the code");
+        } catch {
+            setMessage("Unable to connect to server");
+        } finally {
+            setSending(false);
+        }
+    };
 
     // NORMAL REGISTRATION
     const handleRegister = async (e) => {
@@ -34,8 +60,8 @@ function Register() {
             return;
         }
 
-        if (registerData.password.length < 6) {
-            setMessage("Password must be at least 6 characters");
+        if (!isStrong(registerData.password)) {
+            setMessage("Please meet all the password rules");
             return;
         }
 
@@ -57,7 +83,8 @@ function Register() {
                         : registerData.name,
                     email: registerData.email,
                     password: registerData.password,
-                    restaurantName: registerData.restaurantName
+                    restaurantName: registerData.restaurantName,
+                    code: registerData.code
                 })
             });
 
@@ -254,6 +281,8 @@ function Register() {
 
                     <input
                         type="email"
+                        pattern="[A-Za-z0-9._+\-]+@[Gg][Mm][Aa][Ii][Ll]\.[Cc][Oo][Mm]"
+                        title="Use a Gmail address, such as name@gmail.com"
                         placeholder="Enter your email"
                         required
                         value={registerData.email}
@@ -264,6 +293,33 @@ function Register() {
                             })
                         }
                     />
+
+                    <label>Email Code</label>
+
+                    <div className="otp-row">
+                        <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            placeholder="Enter the 6-digit code"
+                            required
+                            value={registerData.code}
+                            onChange={(e) =>
+                                setRegisterData({
+                                    ...registerData,
+                                    code: e.target.value
+                                })
+                            }
+                        />
+
+                        <button
+                            type="button"
+                            onClick={sendCode}
+                            disabled={sending || !registerData.email}
+                        >
+                            {sending ? "Sending..." : "Send code"}
+                        </button>
+                    </div>
 
                     <label>Password</label>
 
@@ -279,6 +335,8 @@ function Register() {
                             })
                         }
                     />
+
+                    <PasswordChecklist password={registerData.password} />
 
                     <label>Confirm Password</label>
 

@@ -191,10 +191,35 @@ function CustomerDashboard() {
         fetchOrders();
     }, []);
 
+    const [restaurantId, setRestaurantId] = useState("");
+
+    // One entry for each restaurant that has uploaded food
+    const restaurants = useMemo(() => {
+        const map = new Map();
+
+        foods.forEach(food => {
+            const partner = food.foodPartner;
+            if (!partner?._id) return;
+
+            const entry = map.get(partner._id) || {
+                id: partner._id,
+                name: partner.restaurantName || partner.name,
+                image: food.image,
+                count: 0
+            };
+
+            entry.count += 1;
+            map.set(partner._id, entry);
+        });
+
+        return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+    }, [foods]);
+
     // SEARCH AND SORT
     const filteredFoods = useMemo(() => {
         let result = foods.filter(food =>
-            `${food.name} ${food.description || ""} ${food.foodPartner?.name || ""}`
+            food.foodPartner?._id === restaurantId &&
+            `${food.name} ${food.description || ""}`
                 .toLowerCase()
                 .includes(search.toLowerCase())
         );
@@ -211,7 +236,7 @@ function CustomerDashboard() {
         }
 
         return result;
-    }, [foods, search, sort]);
+    }, [foods, search, sort, restaurantId]);
 
     // OPEN FOOD DETAILS
     function handleViewDetails(food) {
@@ -782,6 +807,28 @@ function CustomerDashboard() {
                 </div>
 
                 {/* SEARCH AND SORT */}
+                <div style={restaurantListStyle}>
+                    {restaurants.map(restaurant => (
+                        <button
+                            type="button"
+                            key={restaurant.id}
+                            aria-pressed={restaurantId === restaurant.id}
+                            onClick={() => setRestaurantId(restaurant.id)}
+                            style={{
+                                ...restaurantCardStyle,
+                                borderColor: restaurantId === restaurant.id ? "#f15a24" : "#ece6de",
+                                background: restaurantId === restaurant.id ? "#fff0e8" : "#fff"
+                            }}
+                        >
+                            <img src={`${restaurant.image}?tr=w-160`} alt="" style={restaurantImageStyle} />
+                            <span>
+                                <strong style={{ display: "block" }}>{restaurant.name}</strong>
+                                <small>{restaurant.count} {restaurant.count === 1 ? "dish" : "dishes"}</small>
+                            </span>
+                        </button>
+                    ))}
+                </div>
+
                 <div className="menu-controls">
 
                     <div className="food-search">
@@ -835,6 +882,14 @@ function CustomerDashboard() {
                         <button onClick={fetchFoods}>
                             Try Again
                         </button>
+                    </div>
+
+                ) : !restaurantId ? (
+
+                    <div className="food-message">
+                        <span className="empty-food-icon">🏪</span>
+                        <h3>Choose a restaurant</h3>
+                        <p>Select a restaurant to see its menu.</p>
                     </div>
 
                 ) : filteredFoods.length === 0 ? (
@@ -1503,6 +1558,20 @@ const stepButtonStyle = {
 const billButtonStyle = {
     margin: "12px 0 0 10px", padding: "9px 16px", border: 0, borderRadius: "8px",
     background: "#f15a24", color: "#fff", fontWeight: "bold", cursor: "pointer"
+};
+
+const restaurantListStyle = {
+    display: "grid", gap: "14px", margin: "20px 0",
+    gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))"
+};
+
+const restaurantCardStyle = {
+    display: "flex", alignItems: "center", gap: "12px", padding: "12px",
+    border: "2px solid", borderRadius: "14px", textAlign: "left", cursor: "pointer"
+};
+
+const restaurantImageStyle = {
+    width: "58px", height: "58px", borderRadius: "10px", objectFit: "cover"
 };
 
 export default CustomerDashboard;

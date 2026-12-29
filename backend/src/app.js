@@ -7,6 +7,7 @@ const foodRoutes = require("./routes/food.routes");
 const orderRoutes = require("./routes/order.routes");
 const partnerRoutes = require("./routes/partner.routes");
 const adminRoutes = require("./routes/admin.routes");
+const { router: passwordRoutes, requireGmail } = require("./routes/password.routes");
 
 const app = express();
 
@@ -40,6 +41,12 @@ app.use(cookieParser());
 app.get("/", (req, res) => {
     res.send("Food Ordering API is running");
 });
+
+// FORGOT PASSWORD
+app.use("/api/password", passwordRoutes);
+
+// NEW ACCOUNTS MUST USE GMAIL
+app.post(["/api/auth/register", "/api/auth/food-partner/register"], requireGmail);
 
 // AUTHENTICATION ROUTES
 app.use("/api/auth", authRoutes);

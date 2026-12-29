@@ -11,6 +11,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PartnerGate from "./components/PartnerGate";
 import Legal from "./pages/Legal";
+import ForgotPassword from "./pages/ForgotPassword";
 
 function App() {
     return (
@@ -48,6 +49,9 @@ function App() {
 
                 <Route path="/privacy" element={<Legal type="privacy" />} />
                 <Route path="/terms" element={<Legal type="terms" />} />
+
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ForgotPassword />} />
 
                 <Route path="*" element={<Navigate to="/" replace />} />
 
