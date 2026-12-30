@@ -1,7 +1,6 @@
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
-const passport = require("./config/passport");
 
 const authRoutes = require("./routes/auth.routes");
 const foodRoutes = require("./routes/food.routes");
@@ -38,7 +37,6 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(passport.initialize());
 
 // TEST ROUTE
 app.get("/", (req, res) => {
@@ -50,6 +48,9 @@ app.use("/api/password", passwordRoutes);
 
 // NEW ACCOUNTS MUST USE GMAIL
 app.post(["/api/auth/register", "/api/auth/food-partner/register"], requireGmail);
+
+// USER PROFILE
+app.use("/api/profile", require("./routes/profile.routes"));
 
 // AUTHENTICATION ROUTES
 app.use("/api/auth", authRoutes);

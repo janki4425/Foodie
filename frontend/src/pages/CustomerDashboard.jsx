@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LocationPicker from "../components/LocationPicker";
+import ProfileChip from "../components/ProfileChip";
 import CartDrawer from "../components/CartDrawer";
 import printBill from "../utils/printBill";
-import { debug } from "../utils/debug";
 
 function CustomerDashboard() {
-    const baseurl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+    const baseurl = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
 
     const [foods, setFoods] = useState([]);
@@ -23,11 +23,8 @@ function CustomerDashboard() {
     // Saved in the browser so a page refresh doesn't empty the cart
     const [cart, setCart] = useState(() => {
         try {
-            const savedCart = JSON.parse(localStorage.getItem("foodie-cart"));
-            debug.log("customer", "Loaded saved cart", { itemCount: savedCart?.length || 0 });
-            return Array.isArray(savedCart) ? savedCart : [];
-        } catch (error) {
-            debug.warn("customer", "Saved cart was invalid and was reset", error);
+            return JSON.parse(localStorage.getItem("foodie-cart")) || [];
+        } catch {
             return [];
         }
     });
@@ -136,18 +133,10 @@ function CustomerDashboard() {
 
     // FETCH FOOD ITEMS
     async function fetchFoods() {
-        if (!baseurl) {
-            debug.error("customer", "Food request aborted because API URL is missing");
-            setError("VITE_API_URL is not configured.");
-            setLoading(false);
-            return;
-        }
-
         try {
             setLoading(true);
             setError("");
 
-            debug.log("customer", "Fetching food items");
             const response = await fetch(
                 `${baseurl}/api/food`
             );
@@ -155,20 +144,13 @@ function CustomerDashboard() {
             const data = await response.json();
 
             if (!response.ok) {
-                debug.warn("customer", "Food request failed", {
-                    status: response.status,
-                    message: data.message
-                });
                 throw new Error(data.message || "Unable to fetch food");
             }
 
-            debug.log("customer", "Food items loaded", {
-                count: data.foods?.length || 0
-            });
             setFoods(data.foods || []);
 
         } catch (error) {
-            debug.error("customer", "Food loading error", error);
+            console.error("Food loading error:", error);
             setError("Unable to load food items. Please try again.");
         } finally {
             setLoading(false);
@@ -177,15 +159,9 @@ function CustomerDashboard() {
 
     // FETCH CUSTOMER ORDER HISTORY
     async function fetchOrders() {
-        if (!baseurl) {
-            debug.error("customer", "Order history request aborted because API URL is missing");
-            return;
-        }
-
         try {
             setOrdersLoading(true);
 
-            debug.log("customer", "Fetching customer order history");
             const response = await fetch(
                 `${baseurl}/api/orders/my-orders`,
                 {
@@ -196,30 +172,21 @@ function CustomerDashboard() {
             const data = await response.json();
 
             if (!response.ok) {
-                debug.warn("customer", "Order history request failed", {
-                    status: response.status,
-                    message: data.message
-                });
                 throw new Error(data.message || "Unable to fetch orders");
             }
 
-            debug.log("customer", "Order history loaded", {
-                count: data.orders?.length || 0
-            });
             setOrders(data.orders || []);
 
         } catch (error) {
-            debug.error("customer", "Order history error", error);
+            console.error("Order history error:", error);
         } finally {
             setOrdersLoading(false);
         }
     }
 
     useEffect(() => {
-        debug.log("customer", "Customer dashboard mounted");
-        debug.checkApiUrl("customer", baseurl);
         localStorage.setItem("foodie-cart", JSON.stringify(cart));
-    }, [baseurl, cart]);
+    }, [cart]);
 
     useEffect(() => {
         fetchFoods();
@@ -582,6 +549,8 @@ function CustomerDashboard() {
                     alignItems: "center",
                     gap: "12px"
                 }}>
+
+                    <ProfileChip />
 
                     <button
                         onClick={() => {

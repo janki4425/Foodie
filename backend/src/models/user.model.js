@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
@@ -17,16 +16,19 @@ const userSchema = new mongoose.Schema(
             trim: true
         },
 
-        // Password is optional for Google users
+        // Google accounts have no password
         password: {
             type: String,
-            required: false
+            required: function () {
+                return !this.googleId;
+            }
         },
 
-        // Google account ID
+        phone: String,
+        avatar: String,
+
         googleId: {
-            type: String,
-            default: null
+            type: String
         }
     },
     {

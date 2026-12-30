@@ -1,0 +1,14 @@
+.pf { max-width: 560px; margin: 0 auto; padding: 32px 16px; display: flex; flex-direction: column; gap: 16px; color: #27231f; }
+.pf-back { color: #d94d1a; font-weight: 700; text-decoration: none; }
+.pf-card { display: flex; flex-direction: column; gap: 12px; padding: 24px; background: #fff; border: 1px solid #eee6dd; border-radius: 18px; box-shadow: 0 4px 18px rgba(0,0,0,.05); }
+.pf-head { flex-direction: row; align-items: center; gap: 20px; flex-wrap: wrap; }
+.pf-head > img, .pf-head > span { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+.pf-head > span { display: grid; place-items: center; background: #f15a24; color: #fff; font-size: 2.4rem; }
+.pf h1 { font-size: 1.5rem; font-weight: 800; }
+.pf h2 { font-size: 1.15rem; font-weight: 700; }
+.pf label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .9rem; }
+.pf input { padding: 12px; border: 1px solid #ddd5cb; border-radius: 10px; }
+.pf button { padding: 12px; border: 0; border-radius: 10px; background: #f15a24; color: #fff; font-weight: 700; cursor: pointer; }
+.pf button:disabled { opacity: .6; }
+.pf .pf-upload { display: inline-block; margin-top: 8px; color: #d94d1a; cursor: pointer; }
+.pf-message { padding: 12px; border-radius: 10px; background: #fff1d6; }

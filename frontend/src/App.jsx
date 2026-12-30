@@ -10,6 +10,7 @@ import FoodPartnerDashboard from "./pages/FoodPartnerDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PartnerGate from "./components/PartnerGate";
+import Profile from "./pages/Profile";
 import Legal from "./pages/Legal";
 import ForgotPassword from "./pages/ForgotPassword";
 
@@ -27,9 +28,9 @@ function App() {
                 <Route
                     path="/customer"
                     element={
-                      <ProtectedRoute role="user">
+                        <ProtectedRoute role="user">
                             <CustomerDashboard />
-                       </ProtectedRoute>
+                        </ProtectedRoute>
                     }
                 />
 
@@ -52,6 +53,8 @@ function App() {
 
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/reset-password" element={<ForgotPassword />} />
+
+                <Route path="/profile" element={<ProtectedRoute role="user"><Profile /></ProtectedRoute>} />
 
                 <Route path="*" element={<Navigate to="/" replace />} />
 
