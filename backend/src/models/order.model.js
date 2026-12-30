@@ -130,7 +130,10 @@ const orderSchema = new mongoose.Schema(
             pincode: {
                 type: String,
                 required: true
-            }
+            },
+
+            latitude: Number,
+            longitude: Number
         },
 
         itemTotal: {

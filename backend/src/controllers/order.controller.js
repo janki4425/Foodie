@@ -7,11 +7,6 @@ const Food = require("../models/food.model");
 // CUSTOMER: CREATE ORDER
 async function createOrder(req, res) {
     try {
-        if (req.body.paymentMethod !== "COD") {
-    return res.status(400).json({
-        message: "Only Cash on Delivery is available."
-        });
-    }
         const { items, deliveryAddress, paymentMethod } = req.body;
 
         // CHECK CUSTOMER CART
@@ -54,7 +49,7 @@ async function createOrder(req, res) {
             });
         }
 
-        if (!["COD", "RAZORPAY"].includes(paymentMethod)) {
+        if (paymentMethod !== "COD") {
             return res.status(400).json({
                 message: "Select a valid payment method."
             });
@@ -181,7 +176,15 @@ async function createOrder(req, res) {
                 addressLine: String(deliveryAddress.addressLine).trim(),
                 city: String(deliveryAddress.city).trim(),
                 state: String(deliveryAddress.state).trim(),
-                pincode: String(deliveryAddress.pincode).trim()
+                pincode: String(deliveryAddress.pincode).trim(),
+                // Saved only when both are real coordinates
+                ...(Number.isFinite(deliveryAddress.latitude) &&
+                    Math.abs(deliveryAddress.latitude) <= 90 &&
+                    Number.isFinite(deliveryAddress.longitude) &&
+                    Math.abs(deliveryAddress.longitude) <= 180 && {
+                        latitude: deliveryAddress.latitude,
+                        longitude: deliveryAddress.longitude
+                    })
             },
             itemTotal,
             deliveryFee,

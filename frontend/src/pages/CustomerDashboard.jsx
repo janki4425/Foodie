@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import LocationPicker from "../components/LocationPicker";
 import CartDrawer from "../components/CartDrawer";
 import printBill from "../utils/printBill";
 
@@ -308,25 +309,6 @@ function CustomerDashboard() {
         setOrderMessage("");
 
         setShowCart(true);
-    }
-
-    // Add or remove one directly from a menu card
-    function changeCardQuantity(food, step) {
-        setCart(previous => {
-            const current = previous.find(item => item._id === food._id);
-
-            if (!current) {
-                return step > 0 ? [...previous, { ...food, quantity: 1 }] : previous;
-            }
-
-            const next = Math.min(current.quantity + step, 20);
-
-            return next < 1
-                ? previous.filter(item => item._id !== food._id)
-                : previous.map(item =>
-                    item._id === food._id ? { ...item, quantity: next } : item
-                );
-        });
     }
 
     // INCREASE CART QUANTITY
@@ -815,23 +797,13 @@ function CustomerDashboard() {
                                         </span>
                                     </div>
 
-                                    {food.isAvailable === false ? (
+                                    {food.isAvailable === false && (
                                         <p style={{ color: "#c4271d", fontWeight: "bold", margin: "12px 0" }}>
                                             Out of stock
                                         </p>
-                                    ) : (
-                                        <div style={stepperStyle}>
-                                            <button type="button" style={stepButtonStyle} aria-label="Remove one"
-                                                onClick={() => changeCardQuantity(food, -1)}>−</button>
-                                            <strong>
-                                                {cart.find(item => item._id === food._id)?.quantity || 0} in cart
-                                            </strong>
-                                            <button type="button" style={stepButtonStyle} aria-label="Add one"
-                                                onClick={() => changeCardQuantity(food, 1)}>+</button>
-                                        </div>
                                     )}
 
-                                    <button
+                                    <button style={{ border: 0 }}
                                         className="food-card-button"
                                         onClick={() => handleViewDetails(food)}
                                     >
@@ -1210,6 +1182,8 @@ function CustomerDashboard() {
 
                         <form onSubmit={handlePlaceOrder}>
 
+                            <LocationPicker address={address} setAddress={setAddress} />
+
                             <div style={formGridStyle}>
 
                                 <input
@@ -1378,16 +1352,6 @@ const cancelButtonStyle = {
     color: "#c4271d",
     fontWeight: "bold",
     cursor: "pointer"
-};
-
-const stepperStyle = {
-    display: "flex", justifyContent: "space-between", alignItems: "center",
-    margin: "12px 0", padding: "6px", borderRadius: "10px", background: "#fff0e8"
-};
-
-const stepButtonStyle = {
-    width: "34px", height: "34px", border: 0, borderRadius: "8px",
-    background: "#f15a24", color: "#fff", fontSize: "18px", cursor: "pointer"
 };
 
 const billButtonStyle = {

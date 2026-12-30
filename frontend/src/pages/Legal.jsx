@@ -6,7 +6,7 @@ const PAGES = {
     privacy: {
         title: "Privacy Policy",
         sections: [
-            ["What we collect", "Your name and email address, restaurant name for food partners, delivery name, phone number and address, order history, and food details and images that partners upload. With Google sign-in we receive your name, email address, Google account ID and basic profile information. We never receive your Google password."],
+            ["What we collect", "Your name and email address, restaurant name for food partners, delivery name, phone number and address, your device location if you choose to share it (looked up with OpenStreetMap and shown on Google Maps), order history, and food details and images that partners upload. With Google sign-in we receive your name, email address, Google account ID and basic profile information. We never receive your Google password."],
             ["How we use it", "To create your account, process and deliver orders, show sales reports to food partners and the admin, and send approval emails to food partners."],
             ["Who sees it", "A food partner sees the name, email and delivery details for orders placed with them. The admin sees partner details and order totals. We use service providers to run Foodie: Vercel and Render (hosting), MongoDB (database), ImageKit (images), Brevo (email) and Google (sign-in). We do not sell your data."],
             ["Cookies and storage", "We use a login cookie to keep you signed in and browser storage to remember your cart."],

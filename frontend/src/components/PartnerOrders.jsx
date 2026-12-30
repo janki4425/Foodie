@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./PartnerOrders.css";
 
-const API = `${import.meta.env.VITE_API_URL}/api/orders`;
+const API = "http://localhost:3000/api/orders";
 const STEPS = ["Pending", "Accepted", "Preparing", "Ready", "Out for Delivery", "Delivered"];
 const NEXT = {
     Accepted: "Preparing",
@@ -73,6 +73,12 @@ function OrderCard({ order, onUpdated }) {
             <div className="po-customer">
                 <strong>{customer?.name || "Customer"}</strong> · {address.phone}
                 <p>{address.addressLine}, {address.city}, {address.state} {address.pincode}</p>
+                {typeof address.latitude === "number" && (
+                    <a target="_blank" rel="noreferrer" style={{ color: "#d94d1a", fontWeight: "bold" }}
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${address.latitude},${address.longitude}`}>
+                        🗺️ Get directions
+                    </a>
+                )}
             </div>
 
             {items.map((item) => (
