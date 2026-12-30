@@ -27,9 +27,9 @@ function App() {
                 <Route
                     path="/customer"
                     element={
-                        <ProtectedRoute role="user">
+                       // <ProtectedRoute role="user">
                             <CustomerDashboard />
-                        </ProtectedRoute>
+                       // </ProtectedRoute>
                     }
                 />
 

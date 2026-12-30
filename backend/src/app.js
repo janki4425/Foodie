@@ -15,7 +15,8 @@ const app = express();
 const allowedOrigins = [
     "https://foodie-lilac-one.vercel.app",
     "https://foodie-janki7.vercel.app",
-    "http://localhost:5173"
+    "http://localhost:5173",
+    "http://localhost:3000"
 ];
 
 const corsOptions = {

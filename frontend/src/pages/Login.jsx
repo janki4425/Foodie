@@ -6,7 +6,7 @@ const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 const LOGIN_PATHS = {
     customer: "/api/auth/login",
-    foodPartner: "/api/auth/food-partner/login"
+    foodPartner: "/api/auth/login"
 };
 
 const DASHBOARDS = {
