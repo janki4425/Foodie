@@ -1,6 +1,8 @@
 .foodpartner-dashboard { max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; background: #faf8f5; color: #27231f; }
 .foodpartner-dashboard .foodpartner-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 20px 24px; border-radius: 18px; background: #27231f; color: #fff; }
 .foodpartner-dashboard .foodpartner-header h1 { font-size: 1.5rem; font-weight: 800; }
+.partner-profile-link { color: #fff; font-weight: 700; text-decoration: none; }
+.partner-profile-link:hover { color: #ffd0bf; }
 .foodpartner-dashboard .foodpartner-section { margin-top: 24px; padding: 24px; background: #fff; border: 1px solid #ece6de; border-radius: 18px; box-shadow: 0 4px 18px rgba(0,0,0,.05); }
 .foodpartner-dashboard h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 16px; }
 .foodpartner-dashboard .foodpartner-form { display: grid; gap: 12px; }

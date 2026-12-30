@@ -7,7 +7,7 @@ const foodRoutes = require("./routes/food.routes");
 const orderRoutes = require("./routes/order.routes");
 const partnerRoutes = require("./routes/partner.routes");
 const adminRoutes = require("./routes/admin.routes");
-const { router: passwordRoutes, requireGmail } = require("./routes/password.routes");
+const { router: passwordRoutes, requireValidEmail } = require("./routes/password.routes");
 
 const app = express();
 
@@ -15,8 +15,9 @@ const allowedOrigins = [
     "https://foodie-lilac-one.vercel.app",
     "https://foodie-janki7.vercel.app",
     "http://localhost:5173",
-    "http://localhost:3000"
-];
+    "http://localhost:3000",
+    process.env.CLIENT_URL
+].filter(Boolean).map(origin => origin.replace(/\/+$/, ""));
 
 const corsOptions = {
     origin: function (origin, callback) {
@@ -46,11 +47,12 @@ app.get("/", (req, res) => {
 // FORGOT PASSWORD
 app.use("/api/password", passwordRoutes);
 
-// NEW ACCOUNTS MUST USE GMAIL
-app.post(["/api/auth/register", "/api/auth/food-partner/register"], requireGmail);
+// NEW ACCOUNTS MUST USE VALID EMAIL ADDRESSES
+app.post(["/api/auth/register", "/api/auth/food-partner/register"], requireValidEmail);
 
 // USER PROFILE
 app.use("/api/profile", require("./routes/profile.routes"));
+app.use("/api/partner-profile", require("./routes/partner-profile.routes"));
 
 // AUTHENTICATION ROUTES
 app.use("/api/auth", authRoutes);

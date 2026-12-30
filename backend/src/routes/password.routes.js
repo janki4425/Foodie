@@ -6,7 +6,7 @@ const FoodPartner = require("../models/foodpartner.model");
 
 const router = express.Router();
 const MODELS = { customer: User, foodPartner: FoodPartner };
-const GMAIL = /^[a-z0-9](\.?[a-z0-9_+-])*@gmail\.com$/i;
+const VALID_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // 8+ characters with a capital, small letter, number, special character, no spaces
 const STRONG = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s])\S{8,64}$/;
@@ -21,8 +21,8 @@ const codes = new Map();
 router.post("/send-code", async (req, res) => {
     const email = String(req.body?.email || "").trim().toLowerCase();
 
-    if (!GMAIL.test(email)) {
-        return res.status(400).json({ message: "Please use a valid Gmail address" });
+    if (!VALID_EMAIL.test(email)) {
+        return res.status(400).json({ message: "Please enter a valid email address" });
     }
 
     const old = codes.get(email);
@@ -57,7 +57,7 @@ router.post("/send-code", async (req, res) => {
 
 // Only someone who can read the inbox knows the code
 function requireCode(req, res, next) {
-    const { email } = req.body;
+    const email = String(req.body?.email || "").trim().toLowerCase();
     const saved = codes.get(email);
 
     if (!saved || Date.now() - saved.sentAt > 10 * 60000 || saved.tries >= 5) {
@@ -78,11 +78,11 @@ function requireCode(req, res, next) {
 }
 
 // Used on the register routes
-function requireGmail(req, res, next) {
+function requireValidEmail(req, res, next) {
     const email = String(req.body?.email || "").trim();
 
-    if (!GMAIL.test(email)) {
-        return res.status(400).json({ message: "Please use a valid Gmail address (name@gmail.com)" });
+    if (!VALID_EMAIL.test(email)) {
+        return res.status(400).json({ message: "Please enter a valid email address" });
     }
 
     if (!isStrong(req.body.password)) {
@@ -171,4 +171,4 @@ router.post("/reset", async (req, res) => {
 });
 
 // app.js runs both checks, in this order
-module.exports = { router, requireGmail: [requireGmail, requireCode] };
+module.exports = { router, requireValidEmail: [requireValidEmail, requireCode] };

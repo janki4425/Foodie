@@ -14,6 +14,9 @@ const foodPartnerSchema = new mongoose.Schema(
             maxlength: 80
         },
 
+        phone: String,
+        avatar: String,
+
         // True until the partner has seen the approval message
         approvalNotice: {
             type: Boolean,

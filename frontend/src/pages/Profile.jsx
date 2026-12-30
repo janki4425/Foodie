@@ -10,6 +10,7 @@ function Profile() {
     const [passwords, setPasswords] = useState({ currentPassword: "", newPassword: "", confirm: "" });
     const [message, setMessage] = useState("");
     const [busy, setBusy] = useState(false);
+    const [showPasswords, setShowPasswords] = useState({});
 
     async function call(path, options = {}) {
         setBusy(true);
@@ -65,8 +66,14 @@ function Profile() {
     const passwordField = (key, label) => (
         <label>
             {label}
-            <input type="password" required value={passwords[key]}
-                onChange={(e) => setPasswords({ ...passwords, [key]: e.target.value })} />
+            <div className="pf-password">
+                <input type={showPasswords[key] ? "text" : "password"} required value={passwords[key]}
+                    onChange={(e) => setPasswords({ ...passwords, [key]: e.target.value })} />
+                <button type="button" aria-label={showPasswords[key] ? "Hide password" : "Show password"}
+                    onClick={() => setShowPasswords(current => ({ ...current, [key]: !current[key] }))}>
+                    {showPasswords[key] ? "👁️" : "👁"}
+                </button>
+            </div>
         </label>
     );
 

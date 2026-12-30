@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import PartnerOrders from "../components/PartnerOrders";
 import SalesStats from "../components/SalesStats";
 import "./PartnerPro.css";
@@ -319,13 +319,21 @@ function FoodPartnerDashboard() {
             <header className="foodpartner-header">
                 <h1>Food Partner Dashboard</h1>
 
-                <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="logout-btn"
-                >
-                    Logout
-                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                    <Link
+                        to="/partner-profile"
+                        className="partner-profile-link"
+                    >
+                        My Profile
+                    </Link>
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="logout-btn"
+                    >
+                        Logout
+                    </button>
+                </div>
             </header>
 
             <SalesStats />

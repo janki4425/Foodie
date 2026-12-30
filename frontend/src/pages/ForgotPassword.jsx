@@ -9,6 +9,7 @@ const baseurl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 function ForgotPassword() {
     const [step, setStep] = useState(1);
     const [form, setForm] = useState({ role: "customer", email: "", code: "", password: "" });
+    const [showPassword, setShowPassword] = useState(false);
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
     const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -67,8 +68,15 @@ function ForgotPassword() {
                             value={form.code} onChange={update} />
 
                         <label htmlFor="password">New password</label>
-                        <input id="password" name="password" type="password" required
-                            value={form.password} onChange={update} />
+                        <div style={{ position: "relative" }}>
+                            <input id="password" name="password" type={showPassword ? "text" : "password"} required
+                                value={form.password} onChange={update} style={{ width: "100%", paddingRight: "44px" }} />
+                            <button type="button" aria-label={showPassword ? "Hide password" : "Show password"}
+                                onClick={() => setShowPassword(!showPassword)}
+                                style={{ position: "absolute", right: "8px", top: "50%", transform: "translateY(-50%)", width: "28px", height: "28px", display: "grid", placeItems: "center", border: 0, background: "transparent", cursor: "pointer", fontSize: "1.1rem", lineHeight: 1, padding: 0 }}>
+                                {showPassword ? "👁️" : "👁"}
+                            </button>
+                        </div>
 
                         <PasswordChecklist password={form.password} />
                     </>

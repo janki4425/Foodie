@@ -24,6 +24,7 @@ function Register() {
     const [loading, setLoading] = useState(false);
 
     const [sending, setSending] = useState(false);
+    const [showPasswords, setShowPasswords] = useState({ password: false, confirmPassword: false });
 
     useEffect(() => {
         debug.log("register", "Register page mounted", { role });
@@ -280,8 +281,8 @@ function Register() {
 
                     <input
                         type="email"
-                        pattern="[A-Za-z0-9._+\-]+@[Gg][Mm][Aa][Ii][Ll]\.[Cc][Oo][Mm]"
-                        title="Use a Gmail address, such as name@gmail.com"
+                        pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
+                        title="Enter a valid organization or personal email address"
                         placeholder="Enter your email"
                         required
                         value={registerData.email}
@@ -322,35 +323,41 @@ function Register() {
 
                     <label>Password</label>
 
-                    <input
-                        type="password"
-                        placeholder="Create password"
-                        required
-                        value={registerData.password}
-                        onChange={(e) =>
-                            setRegisterData({
-                                ...registerData,
-                                password: e.target.value
-                            })
-                        }
-                    />
+                    <div style={{ position: "relative" }}>
+                        <input
+                            type={showPasswords.password ? "text" : "password"}
+                            placeholder="Create password"
+                            required
+                            value={registerData.password}
+                            onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
+                            style={{ width: "100%", paddingRight: "44px" }}
+                        />
+                        <button type="button" aria-label={showPasswords.password ? "Hide password" : "Show password"}
+                            onClick={() => setShowPasswords(current => ({ ...current, password: !current.password }))}
+                            style={{ position: "absolute", right: "8px", top: "50%", transform: "translateY(-50%)", width: "28px", height: "28px", display: "grid", placeItems: "center", border: 0, background: "transparent", cursor: "pointer", fontSize: "1.1rem", lineHeight: 1, padding: 0 }}>
+                            {showPasswords.password ? "👁️" : "👁"}
+                        </button>
+                    </div>
 
                     <PasswordChecklist password={registerData.password} />
 
                     <label>Confirm Password</label>
 
-                    <input
-                        type="password"
-                        placeholder="Confirm password"
-                        required
-                        value={registerData.confirmPassword}
-                        onChange={(e) =>
-                            setRegisterData({
-                                ...registerData,
-                                confirmPassword: e.target.value
-                            })
-                        }
-                    />
+                    <div style={{ position: "relative" }}>
+                        <input
+                            type={showPasswords.confirmPassword ? "text" : "password"}
+                            placeholder="Confirm password"
+                            required
+                            value={registerData.confirmPassword}
+                            onChange={(e) => setRegisterData({ ...registerData, confirmPassword: e.target.value })}
+                            style={{ width: "100%", paddingRight: "44px" }}
+                        />
+                        <button type="button" aria-label={showPasswords.confirmPassword ? "Hide password" : "Show password"}
+                            onClick={() => setShowPasswords(current => ({ ...current, confirmPassword: !current.confirmPassword }))}
+                            style={{ position: "absolute", right: "8px", top: "50%", transform: "translateY(-50%)", width: "28px", height: "28px", display: "grid", placeItems: "center", border: 0, background: "transparent", cursor: "pointer", fontSize: "1.1rem", lineHeight: 1, padding: 0 }}>
+                            {showPasswords.confirmPassword ? "👁️" : "👁"}
+                        </button>
+                    </div>
 
                     <button
                         type="submit"

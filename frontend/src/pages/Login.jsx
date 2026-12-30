@@ -6,7 +6,7 @@ const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 const LOGIN_PATHS = {
     customer: "/api/auth/login",
-    foodPartner: "/api/auth/login"
+    foodPartner: "/api/auth/food-partner/login"
 };
 
 const DASHBOARDS = {
@@ -34,6 +34,7 @@ function Login() {
         return "";
     });
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         debug.log("login", "Login page mounted", { role });
@@ -197,16 +198,24 @@ function Login() {
                         Password
                     </label>
 
-                    <input
-                        id="password"
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                        placeholder="Enter your password"
-                        required
-                        value={loginData.password}
-                        onChange={handleChange}
-                    />
+                    <div style={{ position: "relative", height: "48px" }}>
+                        <input
+                            id="password"
+                            name="password"
+                            type={showPassword ? "text" : "password"}
+                            autoComplete="current-password"
+                            placeholder="Enter your password"
+                            required
+                            value={loginData.password}
+                            onChange={handleChange}
+                            style={{ width: "100%", height: "48px", paddingRight: "44px" }}
+                        />
+                        <button type="button" aria-label={showPassword ? "Hide password" : "Show password"}
+                            onClick={() => setShowPassword(!showPassword)}
+                            style={{ position: "absolute", right: "8px", top: "50%", marginTop: "-14px", width: "28px", height: "28px", display: "grid", placeItems: "center", border: 0, background: "transparent", cursor: "pointer", fontSize: "1.1rem", lineHeight: 1, padding: 0 }}>
+                            {showPassword ? "👁️" : "👁"}
+                        </button>
+                    </div>
 
                     <Link to="/forgot-password" style={{ alignSelf: "flex-end" }}>
                         Forgot password?

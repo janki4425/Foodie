@@ -30,6 +30,7 @@ function AdminDashboard() {
     const [login, setLogin] = useState({ email: "", password: "" });
     const [message, setMessage] = useState("");
     const [busyId, setBusyId] = useState(null);
+    const [showPassword, setShowPassword] = useState(false);
 
     const load = useCallback(async () => {
         try {
@@ -109,8 +110,15 @@ function AdminDashboard() {
                     <h1>Admin Login</h1>
                     <input type="email" placeholder="Admin email" required value={login.email}
                         onChange={(e) => setLogin({ ...login, email: e.target.value })} />
-                    <input type="password" placeholder="Password" required value={login.password}
-                        onChange={(e) => setLogin({ ...login, password: e.target.value })} />
+                    <div style={{ position: "relative" }}>
+                        <input type={showPassword ? "text" : "password"} placeholder="Password" required value={login.password}
+                            onChange={(e) => setLogin({ ...login, password: e.target.value })} style={{ width: "100%", paddingRight: "44px" }} />
+                        <button type="button" className="admin-btn" aria-label={showPassword ? "Hide password" : "Show password"}
+                            onClick={() => setShowPassword(!showPassword)}
+                            style={{ position: "absolute", right: "8px", top: "50%", transform: "translateY(-50%)", width: "28px", height: "28px", display: "grid", placeItems: "center", padding: 0, fontSize: "1.1rem", lineHeight: 1, background: "transparent", color: "inherit" }}>
+                            {showPassword ? "👁️" : "👁"}
+                        </button>
+                    </div>
                     <button type="submit" className="admin-btn admin-primary">Login</button>
                     {message && <p role="alert">{message}</p>}
                 </form>

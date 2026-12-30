@@ -12,3 +12,20 @@
 .pf button:disabled { opacity: .6; }
 .pf .pf-upload { display: inline-block; margin-top: 8px; color: #d94d1a; cursor: pointer; }
 .pf-message { padding: 12px; border-radius: 10px; background: #fff1d6; }
+.pf-password { position: relative; }
+.pf-password input { width: 100%; padding-right: 44px; }
+.pf-password button {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: transparent;
+    color: #27231f;
+    font-size: 1.1rem;
+    line-height: 1;
+}

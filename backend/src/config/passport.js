@@ -4,12 +4,24 @@ const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const User = require("../models/user.model");
 const FoodPartner = require("../models/foodpartner.model");
 
+const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
+const isLocalClient = /^https?:\/\/(?:localhost|127\.0\.0\.1)(:\d+)?$/i.test(clientUrl);
+const configuredCallbackURL = process.env.GOOGLE_CALLBACK_URL;
+const configuredCallbackOrigin = configuredCallbackURL
+    ? new URL(configuredCallbackURL).origin
+    : null;
+const callbackURL = isLocalClient
+    ? (configuredCallbackURL || "http://localhost:3000/api/auth/google/callback")
+    : (configuredCallbackOrigin === new URL(clientUrl).origin
+        ? configuredCallbackURL
+        : `${clientUrl}/api/auth/google/callback`);
+
 passport.use(
     new GoogleStrategy(
         {
             clientID: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            callbackURL: process.env.GOOGLE_CALLBACK_URL || "http://localhost:3000/api/auth/google/callback",
+            callbackURL,
             passReqToCallback: true
         },
         async (req, accessToken, refreshToken, profile, done) => {

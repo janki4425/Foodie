@@ -11,6 +11,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PartnerGate from "./components/PartnerGate";
 import Profile from "./pages/Profile";
+import PartnerProfile from "./pages/PartnerProfile";
 import Legal from "./pages/Legal";
 import ForgotPassword from "./pages/ForgotPassword";
 
@@ -55,6 +56,7 @@ function App() {
                 <Route path="/reset-password" element={<ForgotPassword />} />
 
                 <Route path="/profile" element={<ProtectedRoute role="user"><Profile /></ProtectedRoute>} />
+                <Route path="/partner-profile" element={<ProtectedRoute role="foodPartner"><PartnerProfile /></ProtectedRoute>} />
 
                 <Route path="*" element={<Navigate to="/" replace />} />
 

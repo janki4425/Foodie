@@ -800,11 +800,13 @@ function CustomerDashboard() {
                                         </span>
                                     </div>
 
-                                    {food.isAvailable === false && (
-                                        <p style={{ color: "#c4271d", fontWeight: "bold", margin: "12px 0" }}>
-                                            Out of stock
-                                        </p>
-                                    )}
+                                    <p style={{
+                                        color: food.isAvailable === false ? "#c4271d" : "#237a32",
+                                        fontWeight: "bold",
+                                        margin: "12px 0"
+                                    }}>
+                                        {food.isAvailable === false ? "Out of stock" : "In stock"}
+                                    </p>
 
                                     <button style={{ border: 0 }}
                                         className="food-card-button"
