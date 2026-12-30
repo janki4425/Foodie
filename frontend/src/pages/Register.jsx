@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./Register.css";
 import { useNavigate, Link } from "react-router-dom";
 import PasswordChecklist from "../components/PasswordChecklist";
 import { isStrong } from "../utils/passwordRules";
+import { debug } from "../utils/debug";
 
 function Register() {
     const baseurl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
@@ -24,7 +25,15 @@ function Register() {
 
     const [sending, setSending] = useState(false);
 
+    useEffect(() => {
+        debug.log("register", "Register page mounted", { role });
+        debug.checkApiUrl("register", baseurl);
+    }, [baseurl, role]);
+
     const sendCode = async () => {
+        debug.log("register", "Sending email verification code", {
+            emailPresent: Boolean(registerData.email)
+        });
         setSending(true);
         setMessage("");
 
@@ -36,8 +45,14 @@ function Register() {
             });
 
             const data = await response.json().catch(() => ({}));
+
+            debug.log("register", "Email verification code response", {
+                status: response.status,
+                ok: response.ok
+            });
             setMessage(data.message || "Unable to send the code");
-        } catch {
+        } catch (error) {
+            debug.error("register", "Email verification code request failed", error);
             setMessage("Unable to connect to server");
         } finally {
             setSending(false);
@@ -50,20 +65,30 @@ function Register() {
         setMessage("");
 
         if (!baseurl) {
+            debug.error("register", "Registration aborted because API URL is missing");
             setMessage("API URL is not configured.");
             return;
         }
 
         if (registerData.password !== registerData.confirmPassword) {
+            debug.warn("register", "Registration blocked: passwords do not match");
             setMessage("Passwords do not match!");
             return;
         }
 
         if (!isStrong(registerData.password)) {
+            debug.warn("register", "Registration blocked: weak password");
             setMessage("Please meet all the password rules");
             return;
         }
 
+        debug.log("register", "Submitting registration", {
+            role,
+            emailPresent: Boolean(registerData.email),
+            restaurantNamePresent: role === "foodPartner"
+                ? Boolean(registerData.restaurantName)
+                : undefined
+        });
         setLoading(true);
 
         const url = role === "customer"
@@ -90,10 +115,16 @@ function Register() {
             const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
+                debug.warn("register", "Registration failed", {
+                    role,
+                    status: response.status,
+                    message: data.message
+                });
                 setMessage(data.message || "Registration failed");
                 return;
             }
 
+            debug.log("register", "Registration succeeded", { role });
             if (role === "customer") {
                 alert("Registration successful! Please login.");
                 navigate("/login");
@@ -113,10 +144,14 @@ function Register() {
                 })
             });
 
+            debug.log("register", "Partner automatic login result", {
+                status: loginResponse.status,
+                ok: loginResponse.ok
+            });
             navigate(loginResponse.ok ? "/food-partner" : "/login");
 
         } catch (error) {
-            console.error(error);
+            debug.error("register", "Registration request failed", error);
             setMessage("Unable to connect to server");
         } finally {
             setLoading(false);
@@ -127,11 +162,13 @@ function Register() {
         setMessage("");
 
         if (!baseurl) {
+            debug.error("register", "Google registration aborted because API URL is missing");
             setMessage("API URL is not configured.");
             return;
         }
 
         const googleRole = role === "customer" ? "user" : "foodPartner";
+        debug.log("register", "Starting Google OAuth redirect", { role: googleRole });
         window.location.assign(`${baseurl}/api/auth/google?role=${googleRole}`);
     };
 

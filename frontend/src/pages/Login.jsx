@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { debug } from "../utils/debug";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -22,16 +23,22 @@ function Login() {
         password: ""
     });
 
-    const [message, setMessage] = useState("");
-    const [loading, setLoading] = useState(false);
-
-    useEffect(() => {
+    const [message, setMessage] = useState(() => {
         const params = new URLSearchParams(window.location.search);
 
         if (params.get("googleError") === "1") {
-            setMessage("Google sign-in was unsuccessful. Please try again.");
+            debug.warn("login", "Google OAuth returned an error");
+            return "Google sign-in was unsuccessful. Please try again.";
         }
-    }, []);
+
+        return "";
+    });
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        debug.log("login", "Login page mounted", { role });
+        debug.checkApiUrl("login", API_URL);
+    }, [role]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -43,6 +50,7 @@ function Login() {
     };
 
     const handleRole = (newRole) => {
+        debug.log("login", "Login role changed", { role: newRole });
         setRole(newRole);
         setMessage("");
     };
@@ -53,10 +61,15 @@ function Login() {
         setMessage("");
 
         if (!API_URL) {
+            debug.error("login", "Login aborted because API URL is missing");
             setMessage("VITE_API_URL is not set.");
             return;
         }
 
+        debug.log("login", "Submitting password login", {
+            role,
+            emailPresent: Boolean(loginData.email)
+        });
         setLoading(true);
 
         const url = `${API_URL}${LOGIN_PATHS[role]}`;
@@ -74,16 +87,22 @@ function Login() {
             const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
+                debug.warn("login", "Password login failed", {
+                    role,
+                    status: response.status,
+                    message: data.message
+                });
                 setMessage(
                     data.message || `Login failed (${response.status})`
                 );
                 return;
             }
 
+            debug.log("login", "Password login succeeded", { role });
             navigate(DASHBOARDS[role]);
 
         } catch (error) {
-            console.error(error);
+            debug.error("login", "Password login request failed", error);
             setMessage("Unable to connect to server.");
         } finally {
             setLoading(false);
@@ -94,11 +113,13 @@ function Login() {
         setMessage("");
 
         if (!API_URL) {
+            debug.error("login", "Google login aborted because API URL is missing");
             setMessage("VITE_API_URL is not set.");
             return;
         }
 
         const googleRole = role === "customer" ? "user" : "foodPartner";
+        debug.log("login", "Starting Google OAuth redirect", { role: googleRole });
         window.location.assign(`${API_URL}/api/auth/google?role=${googleRole}`);
     };
 
