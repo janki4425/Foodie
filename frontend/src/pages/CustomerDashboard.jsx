@@ -4,6 +4,7 @@ import LocationPicker from "../components/LocationPicker";
 import ProfileChip from "../components/ProfileChip";
 import CartDrawer from "../components/CartDrawer";
 import printBill from "../utils/printBill";
+import Swal from "sweetalert2";
 
 function CustomerDashboard() {
     const baseurl = import.meta.env.VITE_API_URL;
@@ -61,7 +62,14 @@ function CustomerDashboard() {
     }
 
     async function handleCancelOrder(orderId) {
-        if (!window.confirm("Cancel this order?")) return;
+        const result = await Swal.fire({
+            title: "Cancel this order?",
+            text: "This action cannot be undone.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, cancel"
+        });
+        if (!result.isConfirmed) return;
 
         try {
             setCancellingId(orderId);
@@ -78,10 +86,10 @@ function CustomerDashboard() {
             }
 
             setOrderMessage("");
-            alert(data.message);
+            await Swal.fire({ icon: "success", title: "Order cancelled", text: data.message });
 
         } catch (error) {
-            alert(error.message);
+            await Swal.fire({ icon: "error", title: "Unable to cancel", text: error.message });
         } finally {
             setCancellingId(null);
             await fetchOrders();
@@ -104,7 +112,7 @@ function CustomerDashboard() {
             setOrders(current => current.filter(order => order._id !== orderId));
 
         } catch (error) {
-            alert(error.message);
+            await Swal.fire({ icon: "error", title: "Unable to remove order", text: error.message });
         }
     }
 
@@ -475,9 +483,11 @@ function CustomerDashboard() {
 
             await fetchOrders();
 
-            alert(
-                `Order placed successfully!\n\nOrder ID: ${data.order._id}\nPayment: Cash on Delivery\nTotal: ₹${Number(data.order.grandTotal).toFixed(2)}`
-            );
+            await Swal.fire({
+                icon: "success",
+                title: "Order placed successfully",
+                html: `Order ID: <b>${data.order._id}</b><br>Payment: Cash on Delivery<br>Total: ₹${Number(data.order.grandTotal).toFixed(2)}`
+            });
 
         } catch (error) {
             console.error("Order error:", error);
@@ -509,7 +519,7 @@ function CustomerDashboard() {
 
         } catch (error) {
             console.error("Logout error:", error);
-            alert("Unable to logout. Please try again.");
+            await Swal.fire({ icon: "error", title: "Logout failed", text: "Unable to logout. Please try again." });
         }
     }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PartnerOrders from "../components/PartnerOrders";
 import SalesStats from "../components/SalesStats";
+import Swal from "sweetalert2";
 import "./PartnerPro.css";
 
 // Shrinks a photo in the browser so much less data goes to ImageKit
@@ -257,11 +258,14 @@ function FoodPartnerDashboard() {
 
     // DELETE FOOD
     async function handleDeleteFood(foodId) {
-        const confirmDelete = window.confirm(
-            "Are you sure you want to delete this food item?"
-        );
-
-        if (!confirmDelete) return;
+        const result = await Swal.fire({
+            title: "Delete this food item?",
+            text: "This action cannot be undone.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Delete"
+        });
+        if (!result.isConfirmed) return;
 
         try {
             setLoading(true);
@@ -282,12 +286,14 @@ function FoodPartnerDashboard() {
             }
 
             setMessage("Food deleted successfully!");
+            await Swal.fire({ icon: "success", title: "Food deleted", text: "The food item was deleted successfully." });
 
             await fetchMyFoods();
 
         } catch (error) {
             console.error("Delete food error:", error);
             setMessage(error.message);
+            await Swal.fire({ icon: "error", title: "Unable to delete", text: error.message });
         } finally {
             setLoading(false);
         }

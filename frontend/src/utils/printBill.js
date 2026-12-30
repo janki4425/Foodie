@@ -1,4 +1,6 @@
 // Opens a printable bill; "Save as PDF" is available in the print window
+import Swal from "sweetalert2";
+
 const clean = (value) =>
     String(value ?? "").replace(/[&<>"]/g, (c) =>
         ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -17,7 +19,13 @@ export default function printBill(order) {
     ).join("");
 
     const page = window.open("", "_blank");
-    if (!page) return alert("Please allow pop-ups to generate the bill.");
+    if (!page) {
+        return Swal.fire({
+            icon: "warning",
+            title: "Pop-up blocked",
+            text: "Please allow pop-ups to generate the bill."
+        });
+    }
 
     page.document.write(`<meta charset="utf-8"><title>Bill ${order._id.slice(-6)}</title>
 <style>body{font-family:Arial;max-width:600px;margin:30px auto;padding:0 16px}

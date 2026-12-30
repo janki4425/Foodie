@@ -14,21 +14,28 @@ const cookieOptions = {
 };
 
 const MODELS = { user: User, foodPartner: FoodPartner };
+const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s])\S{8,64}$/;
+const normalizeEmail = (email) => String(email || "").trim().toLowerCase();
+
 function register(Model, key, label) {
     return async (req, res) => {
         try {
-            const { name, email, password } = req.body;
+            const name = String(req.body.name || "").trim();
+            const email = normalizeEmail(req.body.email);
+            const password = String(req.body.password || "");
 
             if (!name || !email || !password) {
                 return res.status(400).json({ message: "All fields are required" });
             }
 
-            if (password.length < 6) {
-                return res.status(400).json({ message: "Password must be at least 6 characters" });
+            if (!STRONG_PASSWORD.test(password)) {
+                return res.status(400).json({
+                    message: "Password must be 8-64 characters with uppercase, lowercase, number and special character"
+                });
             }
 
             if (await Model.findOne({ email })) {
-                return res.status(409).json({ message: `${label} already registered` });
+                return res.status(409).json({ message: `${label} already registered with this email` });
             }
 
             const details = {};
@@ -45,7 +52,7 @@ function register(Model, key, label) {
             const account = await Model.create({ name, email, password: hashedPassword, ...details });
 
             res.status(201).json({
-                message: `${label} registered successfully`,
+                message: `${label} registered successfully. Please log in.`,
                 [key]: { _id: account._id, name: account.name, email: account.email }
             });
         } catch (error) {
@@ -58,7 +65,8 @@ function register(Model, key, label) {
 function login(Model, role, label) {
     return async (req, res) => {
         try {
-            const { email, password } = req.body;
+            const email = normalizeEmail(req.body.email);
+            const password = String(req.body.password || "");
 
             if (!email || !password) {
                 return res.status(400).json({ message: "Email and password are required" });
@@ -69,7 +77,11 @@ function login(Model, role, label) {
                 await bcrypt.compare(password, account.password);
 
             if (!isValid) {
-                return res.status(401).json({ message: "Invalid email or password" });
+                return res.status(401).json({
+                    message: account
+                        ? "Incorrect password. Please try again."
+                        : "No account was found with this email."
+                });
             }
 
             const token = jwt.sign(
@@ -85,7 +97,8 @@ function login(Model, role, label) {
 
             res.status(200).json({
                 message: `${label} logged in successfully`,
-                user: { _id: account._id, email: account.email, name: account.name }
+                user: { _id: account._id, email: account.email, name: account.name },
+                approvalStatus: role === "foodPartner" ? account.status : undefined
             });
         } catch (error) {
             console.error(`${label} login error:`, error);

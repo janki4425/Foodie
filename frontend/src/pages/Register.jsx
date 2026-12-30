@@ -4,6 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 import PasswordChecklist from "../components/PasswordChecklist";
 import { isStrong } from "../utils/passwordRules";
 import { debug } from "../utils/debug";
+import Swal from "sweetalert2";
 
 function Register() {
     const baseurl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
@@ -52,9 +53,15 @@ function Register() {
                 ok: response.ok
             });
             setMessage(data.message || "Unable to send the code");
+            await Swal.fire({
+                icon: response.ok ? "success" : "error",
+                title: response.ok ? "Code sent" : "Unable to send code",
+                text: data.message || "Unable to send the code"
+            });
         } catch (error) {
             debug.error("register", "Email verification code request failed", error);
             setMessage("Unable to connect to server");
+            await Swal.fire({ icon: "error", title: "Unable to connect", text: "Unable to connect to server" });
         } finally {
             setSending(false);
         }
@@ -68,18 +75,21 @@ function Register() {
         if (!baseurl) {
             debug.error("register", "Registration aborted because API URL is missing");
             setMessage("API URL is not configured.");
+            await Swal.fire({ icon: "error", title: "Configuration error", text: "API URL is not configured." });
             return;
         }
 
         if (registerData.password !== registerData.confirmPassword) {
             debug.warn("register", "Registration blocked: passwords do not match");
             setMessage("Passwords do not match!");
+            await Swal.fire({ icon: "error", title: "Passwords do not match", text: "Please enter the same password in both fields." });
             return;
         }
 
         if (!isStrong(registerData.password)) {
             debug.warn("register", "Registration blocked: weak password");
             setMessage("Please meet all the password rules");
+            await Swal.fire({ icon: "error", title: "Weak password", text: "Please meet all the password rules." });
             return;
         }
 
@@ -122,12 +132,17 @@ function Register() {
                     message: data.message
                 });
                 setMessage(data.message || "Registration failed");
+                await Swal.fire({ icon: "error", title: "Registration failed", text: data.message || "Registration failed" });
                 return;
             }
 
             debug.log("register", "Registration succeeded", { role });
             if (role === "customer") {
-                alert("Registration successful! Please login.");
+                await Swal.fire({
+                    icon: "success",
+                    title: "Registration successful",
+                    text: "Your account has been created. Please log in."
+                });
                 navigate("/login");
                 return;
             }
@@ -149,11 +164,27 @@ function Register() {
                 status: loginResponse.status,
                 ok: loginResponse.ok
             });
+            const partnerLoginData = await loginResponse.json().catch(() => ({}));
+            if (!loginResponse.ok) {
+                await Swal.fire({
+                    icon: "error",
+                    title: "Registration saved",
+                    text: partnerLoginData.message || "Registration succeeded, but automatic login failed."
+                });
+                navigate("/login");
+                return;
+            }
+            await Swal.fire({
+                icon: "info",
+                title: "Registration submitted",
+                text: "Your food partner account is waiting for admin approval."
+            });
             navigate(loginResponse.ok ? "/food-partner" : "/login");
 
         } catch (error) {
             debug.error("register", "Registration request failed", error);
             setMessage("Unable to connect to server");
+            await Swal.fire({ icon: "error", title: "Unable to connect", text: "Unable to connect to server" });
         } finally {
             setLoading(false);
         }

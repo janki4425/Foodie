@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import Swal from "sweetalert2";
 import Analytics from "../components/Analytics";
 import "./AdminDashboard.css";
 
@@ -71,8 +72,17 @@ function AdminDashboard() {
         let reason = "";
 
         if (status === "rejected") {
-            reason = window.prompt("Reason for rejection (shown to the partner):");
-            if (reason === null) return;
+            const result = await Swal.fire({
+                title: "Reject food partner",
+                input: "text",
+                inputLabel: "Reason for rejection (shown to the partner)",
+                inputPlaceholder: "Enter a reason",
+                showCancelButton: true,
+                confirmButtonText: "Reject",
+                inputValidator: value => value.trim() ? undefined : "Please enter a rejection reason"
+            });
+            if (!result.isConfirmed) return;
+            reason = result.value.trim();
         }
 
         setBusyId(id);

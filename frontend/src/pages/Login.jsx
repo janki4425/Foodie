@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { debug } from "../utils/debug";
+import Swal from "sweetalert2";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -64,6 +65,7 @@ function Login() {
         if (!API_URL) {
             debug.error("login", "Login aborted because API URL is missing");
             setMessage("VITE_API_URL is not set.");
+            await Swal.fire({ icon: "error", title: "Configuration error", text: "VITE_API_URL is not set." });
             return;
         }
 
@@ -93,18 +95,24 @@ function Login() {
                     status: response.status,
                     message: data.message
                 });
-                setMessage(
-                    data.message || `Login failed (${response.status})`
-                );
+                const errorMessage = data.message || `Login failed (${response.status})`;
+                setMessage(errorMessage);
+                await Swal.fire({ icon: "error", title: "Login failed", text: errorMessage });
                 return;
             }
 
             debug.log("login", "Password login succeeded", { role });
+            await Swal.fire({
+                icon: "success",
+                title: "Login successful",
+                text: data.message || `Welcome${data.user?.name ? `, ${data.user.name}` : ""}!`
+            });
             navigate(DASHBOARDS[role]);
 
         } catch (error) {
             debug.error("login", "Password login request failed", error);
             setMessage("Unable to connect to server.");
+            await Swal.fire({ icon: "error", title: "Unable to connect", text: "Unable to connect to server." });
         } finally {
             setLoading(false);
         }

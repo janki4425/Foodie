@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 
 const baseurl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -37,6 +38,7 @@ function PartnerGate({ children }) {
     }, [navigate]);
 
     const status = partner?.status;
+    const [approvalAlertShown, setApprovalAlertShown] = useState(false);
 
     useEffect(() => {
         if (status === "approved") return;
@@ -45,6 +47,33 @@ function PartnerGate({ children }) {
         const timer = setInterval(check, 15000);
         return () => clearInterval(timer);
     }, [status, check]);
+
+    useEffect(() => {
+        if (!partner || approvalAlertShown) return;
+
+        if (partner.status === "pending") {
+            setApprovalAlertShown(true);
+            Swal.fire({
+                icon: "info",
+                title: "Waiting for admin approval",
+                text: "Your food partner account is registered and waiting for an admin to approve it."
+            });
+        } else if (partner.status === "rejected") {
+            setApprovalAlertShown(true);
+            Swal.fire({
+                icon: "error",
+                title: "Registration not approved",
+                text: partner.rejectionReason || "The admin did not approve this account."
+            });
+        } else if (partner.status === "approved" && partner.approvalNotice) {
+            setApprovalAlertShown(true);
+            Swal.fire({
+                icon: "success",
+                title: "Account approved",
+                text: "The admin approved your food partner account. You can now open your dashboard."
+            });
+        }
+    }, [partner, approvalAlertShown]);
 
     // Browser pop-up when the approval arrives (needs permission)
     const approvalNotice = partner?.approvalNotice;
