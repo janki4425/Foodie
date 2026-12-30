@@ -1,7 +1,6 @@
 import { useState } from "react";
 import "./Register.css";
 import { useNavigate, Link } from "react-router-dom";
-import { GoogleLogin } from "@react-oauth/google";
 import PasswordChecklist from "../components/PasswordChecklist";
 import { isStrong } from "../utils/passwordRules";
 
@@ -124,8 +123,7 @@ function Register() {
         }
     };
 
-    // GOOGLE REGISTRATION / LOGIN
-    const handleGoogleSuccess = async (credentialResponse) => {
+    const handleGoogleRegister = () => {
         setMessage("");
 
         if (!baseurl) {
@@ -133,44 +131,8 @@ function Register() {
             return;
         }
 
-        if (!credentialResponse.credential) {
-            setMessage("Unable to get Google credentials.");
-            return;
-        }
-
-        setLoading(true);
-
-        try {
-            const googlePath = role === "customer"
-                ? "/api/auth/google"
-                : "/api/partner/google";
-
-            const response = await fetch(`${baseurl}${googlePath}`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                credentials: "include",
-                body: JSON.stringify({
-                    credential: credentialResponse.credential
-                })
-            });
-
-            const data = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-                setMessage(data.message || "Google registration failed");
-                return;
-            }
-
-            navigate(role === "customer" ? "/customer" : "/food-partner");
-
-        } catch (error) {
-            console.error(error);
-            setMessage("Unable to connect to server");
-        } finally {
-            setLoading(false);
-        }
+        const googleRole = role === "customer" ? "user" : "foodPartner";
+        window.location.assign(`${baseurl}/api/auth/google?role=${googleRole}`);
     };
 
     return (
@@ -369,18 +331,14 @@ function Register() {
                         </div>
 
                         <div className="google-login">
-                            <GoogleLogin
-                                key={role}
-                                onSuccess={handleGoogleSuccess}
-                                onError={() =>
-                                    setMessage("Google registration was unsuccessful.")
-                                }
-                                theme="outline"
-                                size="large"
-                                shape="rectangular"
-                                text="signup_with"
-                                width="300"
-                            />
+                            <button
+                                type="button"
+                                className="submit-btn"
+                                onClick={handleGoogleRegister}
+                                disabled={loading}
+                            >
+                                Continue with Google
+                            </button>
                         </div>
 
                 {message && (

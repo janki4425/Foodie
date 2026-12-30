@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { GoogleLogin } from "@react-oauth/google";
 
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
@@ -25,6 +24,14 @@ function Login() {
 
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+
+        if (params.get("googleError") === "1") {
+            setMessage("Google sign-in was unsuccessful. Please try again.");
+        }
+    }, []);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -83,8 +90,7 @@ function Login() {
         }
     };
 
-    // Google login
-    const handleGoogleSuccess = async (credentialResponse) => {
+    const handleGoogleLogin = () => {
         setMessage("");
 
         if (!API_URL) {
@@ -92,46 +98,8 @@ function Login() {
             return;
         }
 
-        if (!credentialResponse.credential) {
-            setMessage("Google authentication failed.");
-            return;
-        }
-
-        setLoading(true);
-
-        try {
-            const googlePath = role === "customer"
-                ? "/api/auth/google"
-                : "/api/partner/google";
-
-            const response = await fetch(`${API_URL}${googlePath}`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                credentials: "include",
-                body: JSON.stringify({
-                    credential: credentialResponse.credential
-                })
-            });
-
-            const data = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-                setMessage(
-                    data.message || "Google login failed."
-                );
-                return;
-            }
-
-            navigate(role === "customer" ? "/customer" : "/food-partner");
-
-        } catch (error) {
-            console.error("Google login error:", error);
-            setMessage("Unable to connect to server.");
-        } finally {
-            setLoading(false);
-        }
+        const googleRole = role === "customer" ? "user" : "foodPartner";
+        window.location.assign(`${API_URL}/api/auth/google?role=${googleRole}`);
     };
 
     return (
@@ -239,18 +207,14 @@ function Login() {
                         </div>
 
                         <div className="google-login">
-                            <GoogleLogin
-                                key={role}
-                                onSuccess={handleGoogleSuccess}
-                                onError={() => {
-                                    setMessage("Google login was unsuccessful.");
-                                }}
-                                theme="outline"
-                                size="large"
-                                shape="rectangular"
-                                text="continue_with"
-                                width="300"
-                            />
+                            <button
+                                type="button"
+                                className="submit-btn"
+                                onClick={handleGoogleLogin}
+                                disabled={loading}
+                            >
+                                Continue with Google
+                            </button>
                         </div>
 
                 {message && (
