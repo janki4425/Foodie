@@ -4,10 +4,8 @@ const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const User = require("../models/user.model");
 const FoodPartner = require("../models/foodpartner.model");
 
-const callbackURL = process.env.RENDER
-    ? "https://foodie-lilac-one.vercel.app/api/auth/google/callback"
-    : process.env.GOOGLE_CALLBACK_URL || "http://localhost:3000/api/auth/google/callback";
-
+const callbackURL = process.env.GOOGLE_CALLBACK_URL ||
+    "http://localhost:3000/api/auth/google/callback";
 passport.use(
     new GoogleStrategy(
         {
