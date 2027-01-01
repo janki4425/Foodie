@@ -2,16 +2,11 @@ const crypto = require("crypto");
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const FoodPartner = require("../models/foodpartner.model");
+const getCookieOptions = require("../config/cookies");
 
 const { sendPartnerStatusEmail } = require("../services/email.service");
 
 const router = express.Router();
-
-const cookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
-};
 
 // Constant-time comparison for the admin credentials
 function matches(a, b) {
@@ -29,12 +24,12 @@ router.post("/login", (req, res) => {
     }
 
     const token = jwt.sign({ role: "admin" }, JWT_SECRET, { expiresIn: "8h" });
-    res.cookie("adminToken", token, { ...cookieOptions, maxAge: 8 * 60 * 60 * 1000 });
+    res.cookie("adminToken", token, { ...getCookieOptions(req), maxAge: 8 * 60 * 60 * 1000 });
     res.json({ message: "Logged in" });
 });
 
 router.post("/logout", (req, res) => {
-    res.clearCookie("adminToken", cookieOptions);
+    res.clearCookie("adminToken", getCookieOptions(req));
     res.json({ message: "Logged out" });
 });
 

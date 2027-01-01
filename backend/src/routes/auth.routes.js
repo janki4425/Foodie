@@ -2,6 +2,7 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const passport = require("../config/passport");
+const getCookieOptions = require("../config/cookies");
 
 const router = express.Router();
 
@@ -14,12 +15,6 @@ const {
     logoutFoodPartner,
     getCurrentUser
 } = require("../controllers/auth.controller");
-
-const cookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
-};
 
 router.get("/google", (req, res, next) => {
     const role = req.query.role === "foodPartner" ? "foodPartner" : "user";
@@ -39,6 +34,7 @@ router.get(
     })(req, res, next),
     (req, res) => {
         const { account, role } = req.user;
+        const cookieOptions = getCookieOptions(req);
         const token = jwt.sign(
             { id: account._id, role },
             process.env.JWT_SECRET,

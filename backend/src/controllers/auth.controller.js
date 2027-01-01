@@ -1,17 +1,9 @@
 const User = require("../models/user.model");
 const FoodPartner = require("../models/foodpartner.model");
+const getCookieOptions = require("../config/cookies");
 
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-
-const isProduction = process.env.NODE_ENV === "production";
-
-// Vercel and Render are different sites, so production needs sameSite "none"
-const cookieOptions = {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax"
-};
 
 const MODELS = { user: User, foodPartner: FoodPartner };
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s])\S{8,64}$/;
@@ -65,6 +57,7 @@ function register(Model, key, label) {
 function login(Model, role, label) {
     return async (req, res) => {
         try {
+            const cookieOptions = getCookieOptions(req);
             const email = normalizeEmail(req.body.email);
             const password = String(req.body.password || "");
 
@@ -109,6 +102,7 @@ function login(Model, role, label) {
 
 function logout(label) {
     return (req, res) => {
+        const cookieOptions = getCookieOptions(req);
         res.clearCookie("token", cookieOptions);
         res.status(200).json({ message: `${label} logged out successfully` });
     };
