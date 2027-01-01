@@ -4,11 +4,12 @@ function getCookieOptions(req) {
         .trim()
         .toLowerCase();
     const secure = req.secure || forwardedProtocol === "https";
+    const proxiedByFrontend = Boolean(req.get("x-forwarded-host"));
 
     return {
         httpOnly: true,
         secure,
-        sameSite: secure ? "none" : "lax"
+        sameSite: proxiedByFrontend ? "lax" : secure ? "none" : "lax"
     };
 }
 
