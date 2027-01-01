@@ -6,6 +6,7 @@ const FoodPartner = require("../models/foodpartner.model");
 
 const callbackURL = process.env.GOOGLE_CALLBACK_URL ||
     "http://localhost:3000/api/auth/google/callback";
+    
 passport.use(
     new GoogleStrategy(
         {

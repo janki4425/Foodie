@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -7,9 +8,15 @@ const foodRoutes = require("./routes/food.routes");
 const orderRoutes = require("./routes/order.routes");
 const partnerRoutes = require("./routes/partner.routes");
 const adminRoutes = require("./routes/admin.routes");
-const { router: passwordRoutes, requireValidEmail } = require("./routes/password.routes");
+const {
+    router: passwordRoutes,
+    requireValidEmail
+} = require("./routes/password.routes");
 
 const app = express();
+
+// Trust Render's reverse proxy
+app.set("trust proxy", 1);
 
 const allowedOrigins = [
     "https://foodie-lilac-one.vercel.app",
@@ -39,34 +46,24 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// TEST ROUTE
 app.get("/", (req, res) => {
     res.send("Food Ordering API is running");
 });
 
-// FORGOT PASSWORD
 app.use("/api/password", passwordRoutes);
 
-// NEW ACCOUNTS MUST USE VALID EMAIL ADDRESSES
-app.post(["/api/auth/register", "/api/auth/food-partner/register"], requireValidEmail);
+app.post(
+    ["/api/auth/register", "/api/auth/food-partner/register"],
+    requireValidEmail
+);
 
-// USER PROFILE
 app.use("/api/profile", require("./routes/profile.routes"));
 app.use("/api/partner-profile", require("./routes/partner-profile.routes"));
 
-// AUTHENTICATION ROUTES
 app.use("/api/auth", authRoutes);
-
-// FOOD PARTNER APPROVAL STATUS AND GOOGLE SIGN-IN
 app.use("/api/partner", partnerRoutes);
-
-// ADMIN ROUTES
 app.use("/api/admin", adminRoutes);
-
-// FOOD ROUTES
 app.use("/api/food", foodRoutes);
-
-// ORDER ROUTES
 app.use("/api/orders", orderRoutes);
 
 module.exports = app;
