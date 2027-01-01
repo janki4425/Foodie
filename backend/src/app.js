@@ -1,4 +1,4 @@
-
+const passport = require("./config/passport");
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -14,9 +14,11 @@ const {
 } = require("./routes/password.routes");
 
 const app = express();
-
-// Trust Render's reverse proxy
 app.set("trust proxy", 1);
+
+app.use(passport.initialize());
+
+
 
 const allowedOrigins = [
     "https://foodie-lilac-one.vercel.app",
