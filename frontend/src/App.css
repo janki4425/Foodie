@@ -1599,3 +1599,25 @@
     background: #fff0e8;
     color: #d94d1a;
 }
+/* Password boxes with an eye button */
+.auth-form-container div:has(> button[aria-label$="password"]) {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.auth-form-container div:has(> button[aria-label$="password"]) > input {
+    width: 100%;
+    margin: 0 !important;
+}
+
+.auth-form-container button[aria-label$="password"] {
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    right: 14px !important;
+    margin: auto 0 !important;
+    height: 28px !important;
+    width: 28px !important;
+    padding: 0 !important;
+    transform: none !important;
+}
